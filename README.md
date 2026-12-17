@@ -49,14 +49,30 @@ Change one thing: copy `recipes/v1.toml` to `v2.toml`, edit, run it on `golden`,
 | `ds sets` | Lists the sets |
 | `ds sheet NAME` | A contact sheet of a set, labeled with ids, to pick photos |
 | `ds run RECIPE --set NAME [--seeds …] [--limit N]` | Runs the stages, skipping cached outputs |
+| `ds review RECIPE --set NAME` | A local web page: pick and grade the best result, reject all, or remove the photo |
 | `ds compare RECIPE… --set NAME` | The photo next to each recipe's sprites, per seed |
 
 `img2pxl.py` is the quick way to try settings on a few photos without the factory.
+
+## Review
+
+`uv run ds review v1 --set golden-ff` opens a page on `127.0.0.1:8765`. For each photo it shows the
+candidates (the 128 px sprite, and a rough 4-yarn preview with rows for the stitch shape), and
+records one decision:
+
+- **Pick** the best candidate, with a grade: great, good or usable.
+- **Reject all results**, with reasons (they point at what to fix in the next recipe).
+- **Remove photo** from the dataset, for every recipe; `ds run` skips it from then on.
+
+The page has the reviewer guide (what makes a good training pair) behind the **Guide** button and
+`?`. Decisions go to `reviews/decisions.jsonl`, which is in git: photo ids, keys and verdicts, no
+images. The latest decision per photo and teacher counts.
 
 ## Layout
 
 ```
 recipes/*.toml           versioned settings (in git)
+reviews/decisions.jsonl  human review decisions (in git)
 ds/                      the factory: faces, teacher, post, recipe, store, cli
 data/                    not in git
   sources/<source>/      source photos and meta.jsonl (labels), from fetch_faces.py
@@ -87,4 +103,5 @@ Unknown keys are an error, so a typo can't silently fall back to a default.
 
 ## Not built yet
 
-Grid snap, automatic checks (scores), the review page, export, and the 4-color knit preview.
+Grid snap, automatic checks (scores), export, and the real knit preview through pixinit's own
+palette and dither (the review page uses a rough k-means stand-in).

@@ -5,6 +5,7 @@
   ds sets                                 list sets
   ds sheet NAME                           contact sheet of a set, labeled with ids
   ds run RECIPE --set NAME                crop -> teacher -> post, skipping what's cached
+  ds review RECIPE --set NAME             web page: pick + grade the best result, reject all, or remove the photo
   ds compare RECIPE [RECIPE...] --set NAME    side by side: photo | each recipe's sprites
 """
 
@@ -167,6 +168,12 @@ def cmd_run(args) -> None:
         r.seeds = args.seeds
     photos = store.load_photos()
     ids = store.read_set(args.set)
+    from .review import excluded
+
+    gone = excluded()
+    if skipped := [i for i in ids if i in gone]:
+        ids = [i for i in ids if i not in gone]
+        print(f"skipping {len(skipped)} photos removed in review")
     if args.limit:
         ids = ids[: args.limit]
 
@@ -221,6 +228,14 @@ def cmd_run(args) -> None:
         teacher.close()
     avg = f", {t_gen / made:.1f}s each" if made else ""
     print(f"done: {made} generated{avg}, {cached} cached")
+
+
+# ---------------------------------------------------------------- review
+
+def cmd_review(args) -> None:
+    from .review import serve
+
+    serve(rc.load(rc.resolve(args.recipe)), args.set, args.port, not args.no_open)
 
 
 # ---------------------------------------------------------------- compare
@@ -307,6 +322,13 @@ def main() -> None:
     s.add_argument("--seeds", type=int, nargs="+", help="override the recipe's seeds")
     s.add_argument("--limit", type=int)
     s.set_defaults(fn=cmd_run)
+
+    s = sub.add_parser("review", help="local web page to pick, grade or reject results")
+    s.add_argument("recipe")
+    s.add_argument("--set", required=True)
+    s.add_argument("--port", type=int, default=8765)
+    s.add_argument("--no-open", action="store_true", help="don't open the browser")
+    s.set_defaults(fn=cmd_review)
 
     s = sub.add_parser("compare", help="side-by-side sheet of recipes on a set")
     s.add_argument("recipes", nargs="+")
