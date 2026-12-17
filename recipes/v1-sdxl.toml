@@ -1,0 +1,15 @@
+# Style candidate: same as v1 but SDXL + Pixel Art XL (the original notebook's LoRA), LCM for 6 steps.
+seeds = [42]
+
+[crop]
+zoom = 1.9
+
+[teacher]
+backend = "sdxl-fast"
+cond = "img2img"
+strength = 0.5
+face = 0.6
+
+[post]
+px = 128
+colors = 8

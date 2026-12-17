@@ -1,0 +1,33 @@
+[project]
+name = "img2pxl"
+version = "0.1.0"
+description = "Face photos to pixel-art pairs: a dataset factory for a small browser model"
+requires-python = ">=3.12"
+dependencies = [
+    "accelerate>=1.16.0",
+    "diffusers>=0.43.0",
+    "numpy>=2.5.5",
+    "opencv-python>=4.10,<5",
+    "peft>=0.22.0",
+    "pillow>=13.0.0",
+    "safetensors>=0.8.0",
+    "torch>=2.16.0",
+    "torchvision>=0.29.2",
+    "transformers>=5.27.1",
+]
+
+[dependency-groups]
+dev = [
+    "pyarrow>=26.0.1",
+]
+
+[project.scripts]
+ds = "ds.cli:main"
+
+[build-system]
+requires = ["uv_build>=0.9,<0.10"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "ds"
+module-root = ""

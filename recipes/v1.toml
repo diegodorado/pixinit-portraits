@@ -1,0 +1,15 @@
+# Baseline: today's best settings from the tests (sd15 img2img + IP-Adapter face).
+seeds = [42, 43, 44, 45]
+
+[crop]
+zoom = 1.9
+
+[teacher]
+backend = "sd15"
+cond = "img2img"
+strength = 0.5
+face = 0.6
+
+[post]
+px = 128
+colors = 8
