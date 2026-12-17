@@ -8,5 +8,9 @@ wheels/
 
 # Virtual environments
 .venv
-out/
+
+# Licensed or personal images never go in git: source photos (CC BY-NC, CC BY with attribution,
+# real people), everything made from them, and the original notebook (its output shows a photo).
 data/
+out/
+controlnet_pixel_colab.ipynb

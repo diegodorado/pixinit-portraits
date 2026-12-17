@@ -1,6 +1,6 @@
 """ds: the dataset factory's command line.
 
-  ds ingest [--src data/portraits]        register new photos, detect faces
+  ds ingest [--src DIR]                   register new photos (data/sources/* by default), detect faces
   ds set NAME --random N | --add ID...    make or edit a photo set (e.g. golden)
   ds sets                                 list sets
   ds sheet NAME                           contact sheet of a set, labeled with ids
@@ -22,7 +22,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 from . import recipe as rc
 from . import store
-from .faces import best_face, crop_face, detect_faces
+from .faces import best_face, crop_face, detect_faces, yaw
 from .post import quantize
 
 IMAGE_EXTS = {".jpg", ".jpeg", ".png", ".webp"}
@@ -30,12 +30,29 @@ IMAGE_EXTS = {".jpg", ".jpeg", ".png", ".webp"}
 
 # ---------------------------------------------------------------- ingest
 
+def _ingest_files(args) -> list[tuple[Path, str, dict]]:
+    """(file, source, labels) to consider: data/sources/<source>/ with meta.jsonl, or --src."""
+    if args.src:
+        src = Path(args.src)
+        return [(f, src.name, {}) for f in sorted(src.rglob("*")) if f.suffix.lower() in IMAGE_EXTS]
+    out = []
+    for d in sorted(p for p in store.SOURCES.glob("*") if p.is_dir()):
+        meta_path = d / "meta.jsonl"
+        meta = {}
+        if meta_path.exists():
+            for line in meta_path.read_text().splitlines():
+                if line.strip():
+                    m = json.loads(line)
+                    meta[m["file"]] = m.get("attrs", {})
+        out += [(f, d.name, meta.get(f.name, {})) for f in sorted(d.iterdir()) if f.suffix.lower() in IMAGE_EXTS]
+    return out
+
+
 def cmd_ingest(args) -> None:
     photos = store.load_photos()
     known_src = {p.src for p in photos.values()}
-    files = sorted(f for f in Path(args.src).rglob("*") if f.suffix.lower() in IMAGE_EXTS)
     new, no_face = [], 0
-    for f in files:
+    for f, source, attrs in _ingest_files(args):
         if str(f) in known_src:
             continue
         data = f.read_bytes()
@@ -49,23 +66,56 @@ def cmd_ingest(args) -> None:
         row = best_face(detect_faces(img))
         no_face += row is None
         p = store.Photo(id=pid, src=str(f), w=img.shape[1], h=img.shape[0],
-                        face=None if row is None else [round(float(v), 2) for v in row])
+                        face=None if row is None else [round(float(v), 2) for v in row],
+                        source=source, attrs=attrs)
         photos[pid] = p
         new.append(p)
-    store.append_photos(new)
+        if len(new) % 1000 == 0:
+            store.append_photos(new[-1000:])
+            print(f"  {len(new)}...")
+    store.append_photos(new[len(new) // 1000 * 1000 :])
     print(f"ingested {len(new)} new photos ({no_face} without a face); {len(photos)} total")
 
 
 # ---------------------------------------------------------------- sets
 
+AGE3 = {"0-2": "child", "3-9": "child", "10-19": "child", "20-29": "adult", "30-39": "adult",
+        "40-49": "adult", "50-59": "older", "60-69": "older", "70+": "older"}
+
+
+def photo_fields(p: store.Photo) -> dict:
+    """What --where and --stratify can use: source, the photo's labels, and age3 (from age)."""
+    f = {"source": p.source, **p.attrs}
+    if "age" in p.attrs:
+        f["age3"] = AGE3.get(p.attrs["age"], "")
+    return f
+
+
 def cmd_set(args) -> None:
     photos = store.load_photos()
     path = store.SETS / f"{args.name}.txt"
     ids = store.read_set(args.name) if path.exists() else []
-    if args.random:
-        pool = store.read_set(args.source) if args.source else [p.id for p in photos.values() if p.face]
-        pool = [i for i in pool if i not in ids]
-        ids += random.Random(args.seed).sample(pool, min(args.random, len(pool)))
+    if args.random or args.stratify:
+        pool = store.read_set(args.from_set) if args.from_set else list(photos)
+        conds = [w.split("=", 1) for w in args.where or []]
+        pool = [
+            i for i in pool
+            if i not in ids and photos[i].face and photos[i].face_square[2] >= args.min_face
+            and yaw(photos[i].face) <= args.max_yaw
+            and all(photo_fields(photos[i]).get(k) == v for k, v in conds)
+        ]
+        rng = random.Random(args.seed)
+        if args.stratify:
+            keys = args.stratify.split(",")
+            cells: dict[tuple, list[str]] = {}
+            for i in pool:
+                f = photo_fields(photos[i])
+                cells.setdefault(tuple(f.get(k, "") for k in keys), []).append(i)
+            for cell in sorted(cells):
+                ids += rng.sample(cells[cell], min(args.per, len(cells[cell])))
+            print(f"{len(cells)} cells of {keys}, up to {args.per} each")
+        else:
+            ids += rng.sample(pool, min(args.random, len(pool)))
     for i in args.add or []:
         if i not in photos:
             sys.exit(f"unknown photo id {i!r}")
@@ -223,13 +273,19 @@ def main() -> None:
     sub = ap.add_subparsers(dest="cmd", required=True)
 
     s = sub.add_parser("ingest", help="register new photos and detect faces")
-    s.add_argument("--src", default="data/portraits")
+    s.add_argument("--src", help="a folder of images (default: every data/sources/<source>/)")
     s.set_defaults(fn=cmd_ingest)
 
     s = sub.add_parser("set", help="make or edit a photo set")
     s.add_argument("name")
     s.add_argument("--random", type=int, help="add N random photos (with a face)")
-    s.add_argument("--source", help="draw --random from this set instead of all photos")
+    s.add_argument("--stratify", metavar="KEYS", help="add --per photos for each combination, e.g. race,gender,age3")
+    s.add_argument("--per", type=int, default=1)
+    s.add_argument("--where", nargs="+", metavar="K=V", help="only photos matching, e.g. source=fairface")
+    s.add_argument("--min-face", type=float, default=0, help="only faces at least this many pixels wide")
+    s.add_argument("--max-yaw", type=float, default=float("inf"),
+                   help="only heads turned at most this much (0 = facing the camera, ~0.6 = profile)")
+    s.add_argument("--from-set", help="draw from this set instead of all photos")
     s.add_argument("--seed", type=int, default=0)
     s.add_argument("--add", nargs="+", metavar="ID")
     s.add_argument("--remove", nargs="+", metavar="ID")
@@ -261,6 +317,7 @@ def main() -> None:
     s.set_defaults(fn=cmd_compare)
 
     args = ap.parse_args()
+    sys.stdout.reconfigure(line_buffering=True)  # progress shows up in logs as it happens
     args.fn(args)
 
 

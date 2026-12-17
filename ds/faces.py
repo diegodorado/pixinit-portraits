@@ -48,6 +48,18 @@ def face_square(row) -> tuple[float, float, float] | None:
     return float(x + fw / 2), float(y + fh / 2), float(max(fw, fh))
 
 
+def yaw(row) -> float:
+    """How far the head is turned: nose offset from the eyes' midpoint, in eye distances.
+
+    About 0 when facing the camera, 0.3 at a three-quarter view, 0.6+ near profile.
+    """
+    if row is None:
+        return float("inf")
+    rex, rey, lex, ley, nx = row[4], row[5], row[6], row[7], row[8]
+    eye_dist = max(((lex - rex) ** 2 + (ley - rey) ** 2) ** 0.5, 1e-6)
+    return abs(nx - (rex + lex) / 2) / eye_dist
+
+
 def detect_face(img_bgr: np.ndarray) -> tuple[float, float, float] | None:
     """Most confident face as (center_x, center_y, size), or None."""
     return face_square(best_face(detect_faces(img_bgr)))

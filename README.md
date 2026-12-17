@@ -12,12 +12,24 @@ compare recipes on.
 
 ```sh
 uv sync                                    # Python 3.12; torch picks MPS on a Mac, CUDA on Linux
-uv run fetch_portraits.py --shards 0 6 12  # ~1,200 test photos into data/portraits (CC BY-NC 4.0)
-uv run ds ingest                           # register them, detect faces
+uv run fetch_faces.py fairface             # 10,954 labeled photos of ordinary people (CC BY 4.0)
+uv run fetch_faces.py ffhq --count 300     # random FFHQ sample, 1024 px (non-commercial)
+uv run fetch_faces.py p2a --shards 0 6 12  # ~1,200 celebrity photos (non-commercial)
+uv run ds ingest                           # register them all, detect faces
 ```
 
 Models download from Hugging Face on first use, into `~/.cache/huggingface` (sd15: ~5 GB with
 the face adapter; SDXL: ~10 GB more).
+
+## Photo sources
+
+| Source | Photos | People | Size | Labels | License |
+|---|---|---|---|---|---|
+| `fairface` | 10,954 (validation split; 87k more in train) | Ordinary people on Flickr, balanced by race group, gender and age, babies to 70+ | 448 px, face ~180–340 px | age, gender, race | CC BY 4.0 (commercial use OK, credit needed) |
+| `ffhq` | 300 sampled of 70k | Flickr, varied ages, glasses, hats | 1024 px, aligned | none | CC BY-NC-SA 4.0 (non-commercial) |
+| `p2a` | 1,211 | Celebrities, mostly young women | 1024 px | none | CC BY-NC 4.0 (non-commercial) |
+
+Only FairFace allows commercial use. None of these is in git (see `.gitignore`).
 
 ## Workflow
 
@@ -33,6 +45,7 @@ Change one thing: copy `recipes/v1.toml` to `v2.toml`, edit, run it on `golden`,
 |---|---|
 | `ds ingest [--src DIR]` | Adds new photos to `data/photos.jsonl`, with the detected face |
 | `ds set NAME --random N` / `--add ID…` / `--remove ID…` | Makes or edits a photo set in `data/sets/` |
+| `ds set NAME --stratify race,gender,age3 --where source=fairface --max-yaw 0.4` | One photo per combination of labels; `--max-yaw` drops heads turned away |
 | `ds sets` | Lists the sets |
 | `ds sheet NAME` | A contact sheet of a set, labeled with ids, to pick photos |
 | `ds run RECIPE --set NAME [--seeds …] [--limit N]` | Runs the stages, skipping cached outputs |
@@ -46,9 +59,9 @@ Change one thing: copy `recipes/v1.toml` to `v2.toml`, edit, run it on `golden`,
 recipes/*.toml           versioned settings (in git)
 ds/                      the factory: faces, teacher, post, recipe, store, cli
 data/                    not in git
-  portraits/             source photos
-  photos.jsonl           photo registry: id (sha1 of the file), source, size, face
-  sets/<name>.txt        photo ids: golden (48 hand-picked, varied), pool, …
+  sources/<source>/      source photos and meta.jsonl (labels), from fetch_faces.py
+  photos.jsonl           photo registry: id (sha1 of the file), source, labels, size, face
+  sets/<name>.txt        photo ids: golden-ff (42, balanced FairFace), golden-celeb (48), …
   stages/crop/<key>/     face crop for the teacher, and a tight one for the IP-Adapter
   stages/gen/<key>/      the teacher's image per seed, and its timing
   stages/post/<key>/     the 128 px target sprite

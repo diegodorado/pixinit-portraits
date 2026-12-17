@@ -142,6 +142,8 @@ def load_pipe(be: Backend, cond: str, device: str, lora_scale: float, face: floa
     pipe.fuse_lora(adapter_names=names)
     pipe.unload_lora_weights()
 
+    # No attention slicing: diffusers can't load the IP-Adapter over sliced processors (and
+    # slicing after the load drops the IP-Adapter's). SDXL fits in 16 GB on MPS without it.
     if face > 0:
         # Both the sd15 and the "vit-h" SDXL face adapters use the ViT-H encoder in models/.
         subfolder, weight_name = be.ip_adapter
@@ -153,8 +155,6 @@ def load_pipe(be: Backend, cond: str, device: str, lora_scale: float, face: floa
         pipe.enable_model_cpu_offload()  # SDXL doesn't fit fully in 10 GB VRAM
     else:
         pipe.to(device)
-        if device == "mps" and be.family == "sdxl":
-            pipe.enable_attention_slicing()
     pipe.set_progress_bar_config(disable=True)
     return pipe
 

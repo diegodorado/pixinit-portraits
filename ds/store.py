@@ -1,6 +1,7 @@
 """Where things live on disk (all under data/, which git ignores).
 
-data/photos.jsonl                  one line per photo: id, source path, size, detected face
+data/sources/<source>/             photos by source, with meta.jsonl (labels); see fetch_faces.py
+data/photos.jsonl                  one line per photo: id, source, path, size, labels, detected face
 data/sets/<name>.txt               photo ids, one per line (e.g. golden)
 data/stages/crop/<key>/<id>.png    the face crop the teacher sees; <id>_ref.png for the IP-Adapter
 data/stages/gen/<key>/<id>_s<seed>.png / .json    the teacher's image, and its timing
@@ -9,10 +10,11 @@ Each stage dir has params.json: the settings that made it.
 """
 
 import json
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 ROOT = Path("data")
+SOURCES = ROOT / "sources"
 PHOTOS = ROOT / "photos.jsonl"
 SETS = ROOT / "sets"
 STAGES = ROOT / "stages"
@@ -25,6 +27,8 @@ class Photo:
     w: int
     h: int
     face: list[float] | None  # YuNet row: x, y, w, h, 5 landmarks (x, y), score
+    source: str = ""
+    attrs: dict = field(default_factory=dict)  # e.g. FairFace: age, gender, race
 
     @property
     def face_square(self):
@@ -49,6 +53,13 @@ def append_photos(photos: list[Photo]) -> None:
     with PHOTOS.open("a") as f:
         for p in photos:
             f.write(json.dumps(p.__dict__) + "\n")
+
+
+def save_photos(photos: dict[str, Photo]) -> None:
+    """Rewrite the whole registry (for migrations)."""
+    tmp = PHOTOS.with_suffix(".tmp")
+    tmp.write_text("".join(json.dumps(p.__dict__) + "\n" for p in photos.values()))
+    tmp.replace(PHOTOS)
 
 
 def read_set(name: str) -> list[str]:
