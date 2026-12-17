@@ -5,7 +5,7 @@
   ds sets                                 list sets
   ds sheet NAME                           contact sheet of a set, labeled with ids
   ds run RECIPE --set NAME                crop -> teacher -> post, skipping what's cached
-  ds review RECIPE --set NAME             web page: pick + grade the best result, reject all, or remove the photo
+  ds review RECIPE --set NAME             web page: pick the best result, none is good, or remove the photo
   ds compare RECIPE [RECIPE...] --set NAME    side by side: photo | each recipe's sprites
 """
 
@@ -323,7 +323,7 @@ def main() -> None:
     s.add_argument("--limit", type=int)
     s.set_defaults(fn=cmd_run)
 
-    s = sub.add_parser("review", help="local web page to pick, grade or reject results")
+    s = sub.add_parser("review", help="local web page to pick the best result, reject all, or remove the photo")
     s.add_argument("recipe")
     s.add_argument("--set", required=True)
     s.add_argument("--port", type=int, default=8765)

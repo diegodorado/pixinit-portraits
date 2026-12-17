@@ -3,8 +3,8 @@
     ds review RECIPE --set NAME [--port 8765]
 
 Verdicts, per photo and teacher key:
-  pick     one candidate, with a grade: great | good | usable
-  reject   none of the candidates is good enough (reasons say why)
+  pick     the best candidate (its seed)
+  reject   none of the candidates is good enough
   exclude  remove the photo from the dataset, for every recipe; `ds run` skips it from then on
 
 Decisions are appended to reviews/decisions.jsonl (tracked in git: ids, keys and verdicts only,
@@ -33,8 +33,6 @@ DECISIONS = Path("reviews/decisions.jsonl")
 PAGE = Path(__file__).with_name("review.html")
 
 VERDICTS = {"pick", "reject", "exclude"}
-GRADES = ("great", "good", "usable")
-REASONS = {"likeness", "aligned", "invented", "messy", "knit", "color", "style"}
 
 # Knitting: stitches are 1.5x taller than wide, so a square picture has 2/3 as many rows.
 KNIT_ROWS = 2 / 3
@@ -103,7 +101,7 @@ class Review:
                 "photo": pid,
                 "source": self.photos[pid].source,
                 "seeds": seeds,
-                "decision": d and {k: d.get(k) for k in ("verdict", "seed", "grade", "reasons", "note")},
+                "decision": d and {k: d.get(k) for k in ("verdict", "seed")},
                 "excluded": pid in bad,
             })
         return {"recipe": self.r.name, "set": self.set_name, "gen": self.r.gen_key(),
@@ -135,14 +133,8 @@ class Review:
         seed = body.get("seed")
         if verdict == "pick" and seed not in self.r.seeds:
             raise ValueError("pick needs one of the recipe's seeds")
-        grade = body.get("grade")
-        if verdict == "pick" and grade not in GRADES:
-            raise ValueError(f"pick needs a grade: {GRADES}")
-        reasons = [x for x in body.get("reasons", []) if x in REASONS]
         rec = {
             "photo": pid, "verdict": verdict, "seed": seed if verdict == "pick" else None,
-            "grade": grade if verdict == "pick" else None,
-            "reasons": reasons, "note": str(body.get("note", ""))[:500],
             "recipe": self.r.name, "gen": self.r.gen_key(), "post": self.r.post_key(),
             "at": time.strftime("%Y-%m-%dT%H:%M:%S"),
         }

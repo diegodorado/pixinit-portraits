@@ -7,19 +7,19 @@
 <style>
   :root {
     --bg: #f6f5f2; --panel: #fff; --ink: #1d1c1a; --muted: #6b6862; --line: #e2dfd8;
-    --accent: #2f6fdf; --pick: #1f8a4c; --reject: #c2402a; --bad: #8a5a00; --chip: #eeece6;
+    --pick: #1f8a4c; --reject: #c2402a; --remove: #8a5a00; --chip: #eeece6;
     --img: clamp(130px, 13.5vw, 230px);
   }
   * { box-sizing: border-box; }
   body { margin: 0; font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink); background: var(--bg); }
   header { display: flex; align-items: center; gap: 16px; padding: 10px 20px; background: var(--panel); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 2; }
   header h1 { font-size: 15px; margin: 0; font-weight: 600; }
-  header .meta { color: var(--muted); }
+  .muted { color: var(--muted); }
   .progress { flex: 1; display: flex; align-items: center; gap: 10px; }
   .bar { flex: 1; max-width: 320px; height: 6px; background: var(--chip); border-radius: 3px; overflow: hidden; }
   .bar > div { height: 100%; background: var(--pick); width: 0; transition: width .2s; }
   label.toggle { display: flex; gap: 6px; align-items: center; color: var(--muted); cursor: pointer; }
-  button { font: inherit; border: 1px solid var(--line); background: var(--panel); color: var(--ink); border-radius: 6px; padding: 6px 12px; cursor: pointer; }
+  button { font: inherit; border: 1px solid var(--line); background: var(--panel); color: var(--ink); border-radius: 6px; padding: 7px 14px; cursor: pointer; }
   button:hover { border-color: var(--muted); }
   kbd { font: 12px ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--chip); border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; padding: 0 5px; }
 
@@ -29,7 +29,7 @@
   .photo img { width: calc(var(--img) * 1.25); height: calc(var(--img) * 1.25); display: block; border-radius: 4px; object-fit: cover; }
   .photo .cap { margin-top: 8px; color: var(--muted); font-size: 12px; display: flex; justify-content: space-between; }
   .status { margin-top: 8px; font-weight: 600; min-height: 20px; }
-  .status.pick { color: var(--pick); } .status.reject { color: var(--reject); } .status.bad { color: var(--bad); }
+  .status.pick { color: var(--pick); } .status.reject { color: var(--reject); } .status.remove { color: var(--remove); }
 
   .cands { display: flex; flex-wrap: wrap; gap: 14px; }
   .cand { background: var(--panel); border: 2px solid var(--line); border-radius: 10px; padding: 8px; cursor: pointer; position: relative; }
@@ -41,30 +41,19 @@
   .cand .lbl { font-size: 11px; color: var(--muted); margin-top: 3px; display: flex; justify-content: space-between; }
   .cand.hide-knit .knit, .cand.hide-knit .lbl.k { display: none; }
 
-  .actions { margin-top: 18px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; display: grid; gap: 10px; }
-  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-  .row > .title { color: var(--muted); font-size: 12px; width: 70px; }
-  .chip { background: var(--chip); border: 1px solid transparent; border-radius: 999px; padding: 4px 10px; cursor: pointer; user-select: none; }
-  .chip.on { background: #fde8e4; border-color: var(--reject); color: var(--reject); }
-  .chip.grade.on { background: #e3f3ea; border-color: var(--pick); color: var(--pick); }
-  .chip kbd { margin-right: 4px; }
-  input.note { flex: 1; min-width: 220px; font: inherit; border: 1px solid var(--line); border-radius: 6px; padding: 6px 10px; }
-  .btn-pick { border-color: var(--pick); color: var(--pick); }
+  .actions { margin-top: 18px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
   .btn-reject { border-color: var(--reject); color: var(--reject); }
-  .btn-bad { border-color: var(--bad); color: var(--bad); }
-  .cand .grade-tag { position: absolute; top: -10px; right: -8px; background: var(--pick); color: #fff; font-size: 11px; border-radius: 999px; padding: 1px 8px; }
-
+  .btn-remove { border-color: var(--remove); color: var(--remove); }
   .checklist { margin-top: 18px; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px; }
   .checklist div { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; font-size: 13px; }
   .checklist b { display: block; }
   .recent { margin-top: 18px; }
   .recent .imgs { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
   .recent img { width: 64px; height: 64px; image-rendering: pixelated; border-radius: 3px; border: 1px solid var(--line); }
-  .muted { color: var(--muted); }
   .toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); background: var(--ink); color: #fff; padding: 8px 14px; border-radius: 8px; opacity: 0; transition: opacity .2s; pointer-events: none; }
   .toast.show { opacity: .92; }
 
-  dialog { max-width: 760px; border: 1px solid var(--line); border-radius: 12px; padding: 0; color: var(--ink); }
+  dialog { max-width: 720px; border: 1px solid var(--line); border-radius: 12px; padding: 0; color: var(--ink); }
   dialog::backdrop { background: #0006; }
   .guide { padding: 22px 26px; max-height: 80vh; overflow: auto; }
   .guide h2 { margin: 0 0 6px; font-size: 18px; }
@@ -78,7 +67,7 @@
 <body>
 <header>
   <h1>Review pairs</h1>
-  <span class="meta" id="meta"></span>
+  <span class="muted" id="meta"></span>
   <div class="progress"><div class="bar"><div id="bar"></div></div><span id="count" class="muted"></span></div>
   <label class="toggle"><input type="checkbox" id="onlyOpen" checked> only undecided</label>
   <button id="helpBtn" title="Reviewer guide (?)">Guide <kbd>?</kbd></button>
@@ -94,19 +83,19 @@
     <div>
       <div class="cands" id="cands"></div>
       <div class="actions">
-        <div class="row">
-          <span class="title">Decide</span>
-          <span class="muted">Pick the best with <kbd>1</kbd>–<kbd id="maxKey">4</kbd> or click it.</span>
-          <button class="btn-reject" id="rejectBtn">Reject all results <kbd>X</kbd></button>
-          <button class="btn-bad" id="badBtn" title="Drop this photo from the dataset, for every recipe. It won't be generated again.">Remove photo <kbd>B</kbd></button>
-          <button id="skipBtn">Skip <kbd>S</kbd></button>
-          <span class="muted">· <kbd>←</kbd> <kbd>→</kbd> move · <kbd>V</kbd> teacher view · <kbd>K</kbd> 4-yarn row</span>
-        </div>
-        <div class="row" id="grades"><span class="title">Grade</span></div>
-        <div class="row" id="reasons"><span class="title">Why</span></div>
-        <div class="row"><span class="title">Note</span><input class="note" id="note" placeholder="Optional. N to type, Enter to leave the field"></div>
+        <span>Pick the best: <kbd>1</kbd>–<kbd id="maxKey">4</kbd> or click it</span>
+        <button class="btn-reject" id="rejectBtn">None is good <kbd>X</kbd></button>
+        <button class="btn-remove" id="removeBtn" title="Drop this photo from the dataset, for every recipe. It won't be generated again.">Remove photo <kbd>B</kbd></button>
+        <span class="muted"><kbd>←</kbd> <kbd>→</kbd> move · <kbd>V</kbd> teacher view · <kbd>K</kbd> 4-yarn row</span>
       </div>
-      <div class="checklist" id="checklist"></div>
+      <div class="checklist">
+        <div><b>1 · Same person</b><span class="muted">Recognizable: age, skin, hair, beard, glasses kept</span></div>
+        <div><b>2 · Lined up</b><span class="muted">Eyes, mouth and head outline where they are in the photo</span></div>
+        <div><b>3 · Nothing invented</b><span class="muted">No added props or text; nothing defining dropped</span></div>
+        <div><b>4 · Clean pixel art</b><span class="muted">Flat color, clear outline, readable eyes</span></div>
+        <div><b>5 · Survives 4 yarns</b><span class="muted">Face still reads in the lower preview</span></div>
+        <div><b>6 · Consistent</b><span class="muted">Looks like your recent picks</span></div>
+      </div>
       <div class="recent"><span class="muted">Your recent picks. Keep them looking like one set.</span><div class="imgs" id="recent"></div></div>
     </div>
   </div>
@@ -117,113 +106,49 @@
 <dialog id="guide">
   <div class="guide">
     <h2>What you're choosing, and why it matters</h2>
-    <p>Each photo was turned into pixel art several times by a large model (the <em>teacher</em>), with different seeds. Your picks become training pairs, <b>photo → pixel art</b>, for a small model that will run in the browser and do the same in under a second. The small model learns to copy the teacher's <em>average</em> behavior, so every pair you accept is a lesson. It can only be as good as what you let through.</p>
-    <p><b>For each photo: pick the one candidate you'd most want the small model to copy, and grade it. Or reject them all. Or remove the photo.</b> Rejecting is cheap: there are thousands of photos. A wrong pair teaches the wrong thing. <b>When in doubt, reject.</b></p>
+    <p>Each photo was turned into pixel art several times by a large model (the <em>teacher</em>). Your picks become training pairs, <b>photo → pixel art</b>, for a small model that will do the same in the browser in under a second. The small model copies the teacher's <em>average</em> behavior, so every pair you accept is a lesson. It can only be as good as what you let through.</p>
 
-    <h3>Grades (set the grade first, then pick)</h3>
+    <h3>One decision per photo</h3>
     <ul>
-      <li><b>Great</b> <kbd>A</kbd>: you'd show it as an example of the target look. Nothing to fix.</li>
-      <li><b>Good</b> <kbd>D</kbd> (the default): clearly the same person, lined up, clean. Small flaws you'd accept in a game.</li>
-      <li><b>Usable</b> <kbd>F</kbd>: right person and lined up, but with a flaw you can name (tick it under "Why"). These may be dropped later if there's enough data.</li>
+      <li><b>Pick the best</b> <kbd>1</kbd>–<kbd>4</kbd>: the one you'd most want the small model to copy.</li>
+      <li><b>None is good</b> <kbd>X</kbd>: the photo is fine, but no candidate is good enough. It gets another chance with the next recipe. <b>When in doubt, use this</b>: there are thousands of photos, and a wrong pair teaches the wrong thing.</li>
+      <li><b>Remove photo</b> <kbd>B</kbd>: the photo itself shouldn't be in the dataset, for any reason you judge (blurry, face cut off, several faces, side view, very dark, not a real photo…). It's dropped for every recipe and never generated again.</li>
     </ul>
 
-    <h3>What makes a good pair, in order of importance</h3>
+    <h3>What makes a good pick, in order</h3>
     <ol>
-      <li><b>Same person.</b> Someone who knows them would recognize them. Age, gender, skin tone, hair shape and color, facial hair and glasses all carry over. A younger, prettier or different-looking face is a reject, however nice it looks.</li>
-      <li><b>Lined up with the photo.</b> The eyes, mouth, head outline and shoulders are where they are in the photo, at the same size and angle. The small model learns a pixel-to-pixel mapping. A face that moved, grew, or turned is a confusing lesson.</li>
-      <li><b>Nothing invented, nothing defining lost.</b> No added hats, goggles, headphones, text, jewelry or props. No dropped glasses, beard or headscarf. Small clothing changes are fine.</li>
-      <li><b>Clean pixel art.</b> Flat areas of color, a clear dark outline, readable eyes and mouth. Not mushy, not noisy, not a blurry photo with big pixels.</li>
-      <li><b>Survives 4 yarns.</b> The lower image on each card is a rough preview of the knitted piece (4 colors, fewer rows). The eyes, mouth and face edge should still read there. If the face falls apart, the candidate is weak even if the sprite above looks fine.</li>
-      <li><b>Consistent style.</b> Between two good candidates, take the one that looks most like your recent picks (shown at the bottom). One steady style teaches better than a mix of brilliant ones.</li>
+      <li><b>Same person.</b> Someone who knows them would recognize them: age, gender, skin tone, hair, facial hair and glasses carry over. A younger, prettier or different face is out, however nice it looks.</li>
+      <li><b>Lined up with the photo.</b> Eyes, mouth, head outline and shoulders where they are in the photo, at the same size and angle. The small model learns a pixel-to-pixel mapping.</li>
+      <li><b>Nothing invented, nothing defining lost.</b> No added hats, goggles, text or props. No dropped glasses, beard or headscarf.</li>
+      <li><b>Clean pixel art.</b> Flat color, a clear dark outline, readable eyes and mouth. Not mush, not noise.</li>
+      <li><b>Survives 4 yarns.</b> The lower image on each card is a rough preview of the knitted piece. The face should still read there.</li>
+      <li><b>Consistent.</b> Between two good ones, take the one most like your recent picks. One steady style teaches better than a mix.</li>
     </ol>
-
-    <h3>Don't judge</h3>
-    <ul>
-      <li><b>The background.</b> It'll be flattened later. Only reject if it eats into the head.</li>
-      <li><b>Exact colors.</b> The yarns are chosen at knitting time. But a skin tone that shifts lighter or darker, a tint, or hot pink lips <em>is</em> a problem (reason: colors).</li>
-      <li><b>Prettiness or flattery.</b> The goal is faithful, not flattering.</li>
-    </ul>
-
-    <h3>Reject all results vs. remove photo</h3>
-    <ul>
-      <li><b>Reject all results</b>: the photo is fine, but no candidate is good enough. Tick the reasons. They show what to fix in the next recipe, and the photo gets another chance with it.</li>
-      <li><b>Remove photo</b>: the photo itself shouldn't be in the dataset, for any reason you judge: blurry, face cut off, several faces with no clear subject, a strong side view, very dark, heavily filtered, not a real photo, or anything else. It's dropped for every recipe and <b>never generated again</b>. Add a note if the reason isn't obvious. (Picking or rejecting it later brings it back.)</li>
-    </ul>
-
-    <h3>Reasons</h3>
-    <table class="keys" id="reasonTable"></table>
+    <p class="muted">Don't judge the background (it'll be flattened) or exact colors (the yarns are chosen later). But a skin tone that shifted, or a tint, does count.</p>
 
     <h3>Keys</h3>
     <table class="keys">
-      <tr><td><kbd>1</kbd>–<kbd>9</kbd></td><td>pick that candidate, and move on</td></tr>
-      <tr><td><kbd>A</kbd> <kbd>D</kbd> <kbd>F</kbd></td><td>grade for the next pick: great, good, usable</td></tr>
-      <tr><td><kbd>X</kbd></td><td>reject all results (tick reasons first)</td></tr>
-      <tr><td><kbd>B</kbd></td><td>remove the photo from the dataset</td></tr>
-      <tr><td><kbd>S</kbd> / <kbd>→</kbd> / <kbd>←</kbd></td><td>skip / next / previous, without deciding</td></tr>
+      <tr><td><kbd>1</kbd>–<kbd>4</kbd></td><td>pick that one, and move on</td></tr>
+      <tr><td><kbd>X</kbd></td><td>none is good</td></tr>
+      <tr><td><kbd>B</kbd></td><td>remove the photo</td></tr>
+      <tr><td><kbd>←</kbd> <kbd>→</kbd></td><td>previous / next, without deciding. To change a decision, go back and decide again.</td></tr>
       <tr><td><kbd>V</kbd></td><td>show the teacher's full image instead of the 128 px sprite</td></tr>
       <tr><td><kbd>K</kbd></td><td>show or hide the 4-yarn previews</td></tr>
-      <tr><td><kbd>N</kbd></td><td>type a note (<kbd>Enter</kbd> leaves the field)</td></tr>
       <tr><td><kbd>?</kbd></td><td>this guide</td></tr>
     </table>
-    <p class="muted">Decisions save as you go, to <code>reviews/decisions.jsonl</code>. To change one, go back and decide again: the latest counts.</p>
   </div>
   <div class="foot"><button id="closeGuide">Got it <kbd>Esc</kbd></button></div>
 </dialog>
 
 <script>
-const REASONS = [
-  ["likeness", "q", "Not the same person", "age, gender, skin tone, hair, facial hair or glasses changed"],
-  ["aligned",  "w", "Doesn't line up", "face moved, resized, turned or redrawn"],
-  ["invented", "e", "Invented or lost things", "added hats, goggles, text or props; lost glasses, beard or scarf"],
-  ["messy",    "r", "Messy pixels", "mush, noise, photo texture, no clear outline"],
-  ["knit",     "t", "Lost at 4 yarns", "eyes, mouth or face edge vanish in the 4-yarn preview"],
-  ["color",    "y", "Wrong colors", "skin tone shifted, tinted, hot pink lips"],
-  ["style",    "u", "Off-style", "unlike the rest of the set"],
-];
-const GRADES = [["great", "a", "Great"], ["good", "d", "Good"], ["usable", "f", "Usable"]];
-const CHECKS = [
-  ["1 · Same person", "Recognizable: age, skin, hair, beard, glasses kept"],
-  ["2 · Lined up", "Eyes, mouth and head outline where they are in the photo"],
-  ["3 · Nothing invented", "No added props or text; nothing defining dropped"],
-  ["4 · Clean pixel art", "Flat color, clear outline, readable eyes"],
-  ["5 · Survives 4 yarns", "Face still reads in the lower preview"],
-  ["6 · Consistent", "Looks like your recent picks"],
-  ["Grade the pick", "A great · D good · F usable (name the flaw)"],
-];
-
 const $ = (id) => document.getElementById(id);
-let data, idx = 0, reasons = new Set(), grade = "good", view = "sprite", showKnit = true;
+let data, idx = 0, view = "sprite", showKnit = true;
 const recent = [];
 
-function toast(msg) { const t = $("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("show"), 1400); }
+function toast(msg) { const t = $("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("show"), 1200); }
 const img = (kind, pid, seed) => `/img/${kind}/${pid}` + (seed === undefined ? "" : `/${seed}`);
 const items = () => data.items;
 const isOpen = (it) => !it.decision && !it.excluded && it.seeds.length;
-
-function buildStatic() {
-  const g = $("grades");
-  for (const [key, k, label] of GRADES) {
-    const c = document.createElement("span");
-    c.className = "chip grade"; c.dataset.grade = key;
-    c.innerHTML = `<kbd>${k.toUpperCase()}</kbd>${label}`;
-    c.onclick = () => { grade = key; paintGrade(); };
-    g.appendChild(c);
-  }
-  const r = $("reasons");
-  for (const [key, k, label, hint] of REASONS) {
-    const c = document.createElement("span");
-    c.className = "chip"; c.dataset.reason = key; c.title = hint;
-    c.innerHTML = `<kbd>${k.toUpperCase()}</kbd>${label}`;
-    c.onclick = () => toggleReason(key);
-    r.appendChild(c);
-  }
-  $("reasonTable").innerHTML = REASONS.map(([, k, l, h]) => `<tr><td><kbd>${k.toUpperCase()}</kbd></td><td><b>${l}</b>: ${h}</td></tr>`).join("");
-  $("checklist").innerHTML = CHECKS.map(([t, d]) => `<div><b>${t}</b><span class="muted">${d}</span></div>`).join("");
-}
-
-function paintGrade() { document.querySelectorAll(".chip.grade").forEach(c => c.classList.toggle("on", c.dataset.grade === grade)); }
-function toggleReason(key) { reasons.has(key) ? reasons.delete(key) : reasons.add(key); paintReasons(); }
-function paintReasons() { document.querySelectorAll(".chip:not(.grade)").forEach(c => c.classList.toggle("on", reasons.has(c.dataset.reason))); }
 
 function counts() {
   const all = items().filter(i => i.seeds.length), done = all.filter(i => i.decision || i.excluded);
@@ -232,28 +157,24 @@ function counts() {
 }
 
 function render() {
-  const it = items()[idx];
+  const it = items()[idx], d = it.decision, st = $("status");
   $("meta").textContent = `${data.recipe} on ${data.set}`;
   $("photo").src = img("crop", it.photo);
   $("pos").textContent = `${idx + 1} of ${items().length}`;
   $("src").textContent = `${it.source} · ${it.photo.slice(0, 8)}`;
-  const d = it.decision, st = $("status");
   st.className = "status";
-  if (it.excluded) { st.textContent = "Removed from the dataset"; st.classList.add("bad"); }
-  else if (d && d.verdict === "pick") { st.textContent = `Picked ${it.seeds.indexOf(d.seed) + 1} · ${d.grade}`; st.classList.add("pick"); }
-  else if (d && d.verdict === "reject") { st.textContent = "Rejected all results"; st.classList.add("reject"); }
+  if (it.excluded) { st.textContent = "Removed from the dataset"; st.classList.add("remove"); }
+  else if (d && d.verdict === "pick") { st.textContent = `Picked ${it.seeds.indexOf(d.seed) + 1}`; st.classList.add("pick"); }
+  else if (d && d.verdict === "reject") { st.textContent = "None is good"; st.classList.add("reject"); }
   else st.textContent = it.seeds.length ? "Undecided" : "Not generated yet";
-  reasons = new Set(d ? d.reasons || [] : []); paintReasons();
-  grade = d && d.grade ? d.grade : "good"; paintGrade();
-  $("note").value = d ? d.note || "" : "";
   $("maxKey").textContent = Math.max(1, it.seeds.length);
 
   const c = $("cands"); c.innerHTML = "";
   it.seeds.forEach((seed, n) => {
     const card = document.createElement("div");
-    card.className = "cand" + (showKnit ? "" : " hide-knit") + (d && d.verdict === "pick" && d.seed === seed ? " chosen" : "");
     const chosen = d && d.verdict === "pick" && d.seed === seed;
-    card.innerHTML = `<div class="key">${n + 1}</div>${chosen ? `<div class="grade-tag">${d.grade}</div>` : ""}
+    card.className = "cand" + (showKnit ? "" : " hide-knit") + (chosen ? " chosen" : "");
+    card.innerHTML = `<div class="key">${n + 1}</div>
       <img src="${img(view, it.photo, seed)}" alt="candidate ${n + 1}">
       <div class="lbl"><span>${view === "sprite" ? "sprite, 128 px" : "teacher image"}</span><span>seed ${seed}</span></div>
       <img class="knit" src="${img("knit", it.photo, seed)}" alt="4-yarn preview ${n + 1}">
@@ -282,49 +203,39 @@ function go(delta) {
 async function decide(verdict, seed) {
   const it = items()[idx];
   if (!it.seeds.length) return;
-  if (verdict === "reject" && reasons.size === 0 && !confirm("Reject all without a reason? Reasons tell us what to fix.")) return;
-  if (verdict === "exclude" && !confirm("Remove this photo from the dataset? It won't be generated again for any recipe.")) return;
-  const body = { photo: it.photo, verdict, seed: seed ?? null, grade, reasons: [...reasons], note: $("note").value };
-  const res = await fetch("/api/decision", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  const res = await fetch("/api/decision", { method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ photo: it.photo, verdict, seed: seed ?? null }) });
   if (!res.ok) { toast("Not saved: " + (await res.json()).error); return; }
-  const rec = await res.json();
-  it.decision = { verdict: rec.verdict, seed: rec.seed, grade: rec.grade, reasons: rec.reasons, note: rec.note };
+  it.decision = { verdict, seed: seed ?? null };
   it.excluded = verdict === "exclude";
   if (verdict === "pick") {
     recent.unshift(img("sprite", it.photo, seed)); recent.length = Math.min(recent.length, 12);
     $("recent").innerHTML = recent.map(s => `<img src="${s}">`).join("");
   }
-  toast({ pick: `Picked ${it.seeds.indexOf(seed) + 1} · ${grade}`, reject: "Rejected all results", exclude: "Photo removed" }[verdict]);
+  toast({ pick: `Picked ${it.seeds.indexOf(seed) + 1}`, reject: "None is good", exclude: "Photo removed" }[verdict]);
   go(1);
 }
 
 document.addEventListener("keydown", (e) => {
-  if (e.target === $("note")) { if (e.key === "Enter" || e.key === "Escape") $("note").blur(); return; }
-  if ($("guide").open) return;
-  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  if ($("guide").open || e.metaKey || e.ctrlKey || e.altKey) return;
   const it = items()[idx], k = e.key.toLowerCase();
   if (/^[1-9]$/.test(k) && it.seeds[+k - 1] !== undefined) return decide("pick", it.seeds[+k - 1]);
-  const r = REASONS.find(x => x[1] === k); if (r) return toggleReason(r[0]);
-  const g = GRADES.find(x => x[1] === k); if (g) { grade = g[0]; return paintGrade(); }
   if (k === "x") return decide("reject");
   if (k === "b") return decide("exclude");
-  if (k === "s" || e.key === "ArrowRight") return go(1);
+  if (e.key === "ArrowRight") return go(1);
   if (e.key === "ArrowLeft") return go(-1);
   if (k === "v") { view = view === "sprite" ? "teacher" : "sprite"; return render(); }
   if (k === "k") { showKnit = !showKnit; return render(); }
-  if (k === "n") { e.preventDefault(); return $("note").focus(); }
   if (e.key === "?") return $("guide").showModal();
 });
 
 $("helpBtn").onclick = () => $("guide").showModal();
 $("closeGuide").onclick = () => $("guide").close();
 $("rejectBtn").onclick = () => decide("reject");
-$("badBtn").onclick = () => decide("exclude");
-$("skipBtn").onclick = () => go(1);
+$("removeBtn").onclick = () => decide("exclude");
 $("onlyOpen").onchange = () => { if ($("onlyOpen").checked && !isOpen(items()[idx])) go(1); };
 
 (async () => {
-  buildStatic();
   data = await (await fetch("/api/items")).json();
   const first = items().findIndex(isOpen);
   idx = first >= 0 ? first : 0;

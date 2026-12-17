@@ -49,7 +49,7 @@ Change one thing: copy `recipes/v1.toml` to `v2.toml`, edit, run it on `golden`,
 | `ds sets` | Lists the sets |
 | `ds sheet NAME` | A contact sheet of a set, labeled with ids, to pick photos |
 | `ds run RECIPE --set NAME [--seeds …] [--limit N]` | Runs the stages, skipping cached outputs |
-| `ds review RECIPE --set NAME` | A local web page: pick and grade the best result, reject all, or remove the photo |
+| `ds review RECIPE --set NAME` | A local web page: pick the best result, none is good, or remove the photo |
 | `ds compare RECIPE… --set NAME` | The photo next to each recipe's sprites, per seed |
 
 `img2pxl.py` is the quick way to try settings on a few photos without the factory.
@@ -60,9 +60,11 @@ Change one thing: copy `recipes/v1.toml` to `v2.toml`, edit, run it on `golden`,
 candidates (the 128 px sprite, and a rough 4-yarn preview with rows for the stitch shape), and
 records one decision:
 
-- **Pick** the best candidate, with a grade: great, good or usable.
-- **Reject all results**, with reasons (they point at what to fix in the next recipe).
-- **Remove photo** from the dataset, for every recipe; `ds run` skips it from then on.
+- **Pick** the best candidate (`1`–`4`).
+- **None is good** (`X`): the photo gets another chance with the next recipe.
+- **Remove photo** (`B`) from the dataset, for every recipe; `ds run` skips it from then on.
+
+No confirmations: to change a decision, go back (`←`) and decide again.
 
 The page has the reviewer guide (what makes a good training pair) behind the **Guide** button and
 `?`. Decisions go to `reviews/decisions.jsonl`, which is in git: photo ids, keys and verdicts, no

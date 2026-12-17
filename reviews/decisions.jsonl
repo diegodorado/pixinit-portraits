@@ -1,0 +1,7 @@
+{"photo": "d7025bdefc46", "verdict": "pick", "seed": 42, "grade": "good", "reasons": [], "note": "", "recipe": "v1", "gen": "d15bb27418", "post": "c1ae30af55", "at": "2026-12-17T20:53:48"}
+{"photo": "03547effe978", "verdict": "pick", "seed": 42, "grade": "good", "reasons": [], "note": "", "recipe": "v1", "gen": "d15bb27418", "post": "c1ae30af55", "at": "2026-12-17T20:54:29"}
+{"photo": "03547effe978", "verdict": "pick", "seed": 42, "grade": "great", "reasons": [], "note": "", "recipe": "v1", "gen": "d15bb27418", "post": "c1ae30af55", "at": "2026-12-17T20:54:34"}
+{"photo": "8934ee67d230", "verdict": "pick", "seed": 45, "grade": "good", "reasons": [], "note": "", "recipe": "v1", "gen": "d15bb27418", "post": "c1ae30af55", "at": "2026-12-17T20:54:42"}
+{"photo": "cedd46a83bee", "verdict": "exclude", "seed": null, "grade": null, "reasons": [], "note": "", "recipe": "v1", "gen": "d15bb27418", "post": "c1ae30af55", "at": "2026-12-17T20:54:57"}
+{"photo": "dd478a3e460a", "verdict": "pick", "seed": 44, "grade": "usable", "reasons": [], "note": "", "recipe": "v1", "gen": "d15bb27418", "post": "c1ae30af55", "at": "2026-12-17T20:55:16"}
+{"photo": "309e93b325eb", "verdict": "exclude", "seed": null, "grade": null, "reasons": ["messy"], "note": "", "recipe": "v1", "gen": "d15bb27418", "post": "c1ae30af55", "at": "2026-12-17T20:55:34"}
