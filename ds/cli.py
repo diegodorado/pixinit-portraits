@@ -26,6 +26,7 @@ from PIL import Image, ImageDraw, ImageFont
 from . import recipe as rc
 from . import store
 from .faces import best_face, crop_face, detect_faces, yaw
+from .prompt import who
 from .quality import PORTRAIT, is_portrait, measure
 from .post import quantize
 
@@ -138,6 +139,8 @@ def cmd_set(args) -> None:
     ids = store.read_set(args.name) if path.exists() else []
     if args.random or args.stratify:
         pool = store.read_set(args.from_set) if args.from_set else list(photos)
+        seen = {i for s in args.not_in for i in store.read_set(s)}
+        pool = [i for i in pool if i not in seen]
         conds = [w.split("=", 1) for w in args.where or []]
         pool = [
             i for i in pool
@@ -252,7 +255,7 @@ def cmd_run(args) -> None:
                     crop = np.array(Image.open(crop_png).convert("RGB"))
                     ref = np.array(Image.open(ref_png).convert("RGB"))
                 t0 = time.perf_counter()
-                out = teacher.generate(crop, ref, seed)
+                out = teacher.generate(crop, ref, seed, who(p.attrs))
                 dt = time.perf_counter() - t0
                 t_gen += dt
                 out.save(gen_png)
@@ -368,7 +371,10 @@ def main() -> None:
     s.add_argument("--random", type=int, help="add N random photos (with a face)")
     s.add_argument("--stratify", metavar="KEYS", help="add --per photos for each combination, e.g. race,gender,age3")
     s.add_argument("--per", type=int, default=1)
-    s.add_argument("--where", nargs="+", metavar="K=V", help="only photos matching, e.g. source=fairface")
+    s.add_argument("--where", nargs="+", action="extend", metavar="K=V",
+                   help="only photos matching all of these, e.g. source=ffhq use=commercial")
+    s.add_argument("--not-in", nargs="+", action="extend", default=[], metavar="SET",
+                   help="leave out photos in these sets")
     s.add_argument("--min-face", type=float, default=0, help="only faces at least this many pixels wide")
     s.add_argument("--max-yaw", type=float, default=float("inf"),
                    help="only heads turned at most this much (0 = facing the camera, ~0.6 = profile)")

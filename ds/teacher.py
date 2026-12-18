@@ -213,11 +213,13 @@ class Teacher:
     def size(self) -> int:
         return self.be.size
 
-    def generate(self, crop_rgb: np.ndarray, ref_rgb: np.ndarray | None, seed: int) -> Image.Image:
-        """crop_rgb: the face crop at self.size; ref_rgb: the tight face crop for the IP-Adapter."""
+    def generate(self, crop_rgb: np.ndarray, ref_rgb: np.ndarray | None, seed: int,
+                 who: str = "a person") -> Image.Image:
+        """crop_rgb: the face crop at self.size; ref_rgb: the tight face crop for the IP-Adapter;
+        who: fills {who} in the prompt (see prompt.py)."""
         p = self.p
         kw = dict(
-            prompt=self.be.prompt_prefix + p.prompt,
+            prompt=self.be.prompt_prefix + p.prompt.replace("{who}", who),
             negative_prompt=p.neg,
             guidance_scale=self.guidance,
             # CPU generator: reproducible seeds regardless of device.

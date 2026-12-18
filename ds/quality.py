@@ -15,7 +15,8 @@ from .faces import best_face, detect_faces, yaw
 # time or, worse, slips into training. On FairFace it cut bad inputs from 33% to about 8%.
 # Front faces only (the user's call): head turn at most 0.15; tilt and pitch catch extremes.
 PORTRAIT = {"second_max": 0.5, "sharp_min": 80.0, "contrast_min": 32.0, "yaw_max": 0.15,
-            "roll_max": 10.0, "pitch_min": 0.45, "pitch_max": 0.70, "blank_max": 0.02}
+            "roll_max": 10.0, "pitch_min": 0.45, "pitch_max": 0.70, "blank_max": 0.02,
+            "color_min": 15.0}  # black-and-white photos give gray drawings (FFHQ's least colorful: ~30)
 
 
 def is_portrait(q: dict | None, rule: dict = PORTRAIT) -> bool:
@@ -25,7 +26,7 @@ def is_portrait(q: dict | None, rule: dict = PORTRAIT) -> bool:
     return (q["second"] < rule["second_max"] and q["sharp"] >= rule["sharp_min"]
             and q["contrast"] >= rule["contrast_min"] and q["yaw"] <= rule["yaw_max"]
             and abs(q["roll"]) <= rule["roll_max"] and rule["pitch_min"] <= q["pitch"] <= rule["pitch_max"]
-            and q.get("blank", 1.0) <= rule["blank_max"])
+            and q.get("blank", 1.0) <= rule["blank_max"] and q.get("color", 0.0) >= rule["color_min"])
 
 
 def measure(img_bgr: np.ndarray, zoom: float = 1.9) -> dict:
@@ -79,4 +80,6 @@ def measure(img_bgr: np.ndarray, zoom: float = 1.9) -> dict:
         "contrast": round(float(gray.std()), 1),
         "outside": round(max(out_x, out_y) / side, 3),  # share of the crop window off the photo
         "blank": round(blank, 3),  # share of the crop window that's pure black
+        # mean saturation (0-255) of the crop window: ~0 for black-and-white photos
+        "color": round(float(cv2.cvtColor(win, cv2.COLOR_BGR2HSV)[..., 1].mean()) if win.size else 0.0, 1),
     }
