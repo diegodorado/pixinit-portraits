@@ -34,12 +34,15 @@ Only FairFace allows commercial use. None of these is in git (see `.gitignore`).
 ## Workflow
 
 ```sh
-uv run ds sheet golden                     # see the golden set (out/sheets/golden.png)
-uv run ds run v1 --set golden              # crop -> teacher -> post, only what's not cached
-uv run ds compare v1 v2 --set golden       # side by side (out/compare/)
+uv run ds sheet golden-ff                  # see a set (out/sheets/golden-ff.png)
+uv run ds run v2 --set golden-ff           # crop -> teacher -> post, only what's not cached
+uv run ds review v2 --set golden-ff        # pick the best per photo, in the browser
+uv run ds stats                            # acceptance per recipe and set
+uv run ds compare v1 v2 --set golden-ff    # side by side (out/compare/)
 ```
 
-Change one thing: copy `recipes/v1.toml` to `v2.toml`, edit, run it on `golden`, compare.
+The loop: copy the best recipe, change one thing, run it on the golden sets, review, and compare
+acceptance with `ds stats`. Rejected photos come back for every new recipe; removed ones don't.
 
 | Command | Does |
 |---|---|
@@ -50,6 +53,7 @@ Change one thing: copy `recipes/v1.toml` to `v2.toml`, edit, run it on `golden`,
 | `ds sheet NAME` | A contact sheet of a set, labeled with ids, to pick photos |
 | `ds run RECIPE --set NAME [--seeds …] [--limit N]` | Runs the stages, skipping cached outputs |
 | `ds review RECIPE --set NAME` | A local web page: pick the best result, none is good, or remove the photo |
+| `ds stats [RECIPE…]` | Review results per recipe and set: picked, none is good, removed, still open, acceptance rate |
 | `ds compare RECIPE… --set NAME` | The photo next to each recipe's sprites, per seed |
 
 `img2pxl.py` is the quick way to try settings on a few photos without the factory.

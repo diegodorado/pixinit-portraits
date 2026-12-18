@@ -6,6 +6,7 @@
   ds sheet NAME                           contact sheet of a set, labeled with ids
   ds run RECIPE --set NAME                crop -> teacher -> post, skipping what's cached
   ds review RECIPE --set NAME             web page: pick the best result, none is good, or remove the photo
+  ds stats [RECIPE...]                    review results: acceptance per recipe and set
   ds compare RECIPE [RECIPE...] --set NAME    side by side: photo | each recipe's sprites
 """
 
@@ -238,6 +239,33 @@ def cmd_review(args) -> None:
     serve(rc.load(rc.resolve(args.recipe)), args.set, args.port, not args.no_open)
 
 
+# ---------------------------------------------------------------- stats
+
+def cmd_stats(args) -> None:
+    """Per recipe and set: how many photos were picked, rejected, removed or not yet decided."""
+    from .review import latest, load_decisions
+
+    decisions = load_decisions()
+    recipes = [rc.load(rc.resolve(x)) for x in args.recipes] if args.recipes else [
+        rc.load(p) for p in sorted(Path("recipes").glob("*.toml"))]
+    sets = args.sets or store.list_sets()
+    print(f"{'recipe':<12}{'set':<16}{'photos':>7}{'picked':>8}{'none':>6}{'removed':>9}{'open':>6}{'accept':>8}")
+    for r in recipes:
+        by, gone = latest(decisions, r.gen_key())
+        for name in sets:
+            ids = store.read_set(name)
+            reviewed = [i for i in ids if i in by and i not in gone]
+            if not reviewed and not args.all:
+                continue
+            picked = sum(by[i]["verdict"] == "pick" for i in reviewed)
+            none = sum(by[i]["verdict"] == "reject" for i in reviewed)
+            removed = sum(i in gone for i in ids)
+            open_ = len(ids) - removed - len(reviewed)
+            rate = f"{100 * picked / (picked + none):.0f}%" if picked + none else "-"
+            print(f"{r.name:<12}{name:<16}{len(ids):>7}{picked:>8}{none:>6}{removed:>9}{open_:>6}{rate:>8}")
+    print("accept = picked / (picked + none); removed photos don't count")
+
+
 # ---------------------------------------------------------------- compare
 
 def cmd_compare(args) -> None:
@@ -329,6 +357,12 @@ def main() -> None:
     s.add_argument("--port", type=int, default=8765)
     s.add_argument("--no-open", action="store_true", help="don't open the browser")
     s.set_defaults(fn=cmd_review)
+
+    s = sub.add_parser("stats", help="review results: acceptance per recipe and set")
+    s.add_argument("recipes", nargs="*", help="default: every recipe in recipes/")
+    s.add_argument("--sets", nargs="+", help="default: every set")
+    s.add_argument("--all", action="store_true", help="also list recipe/set pairs with no reviews")
+    s.set_defaults(fn=cmd_stats)
 
     s = sub.add_parser("compare", help="side-by-side sheet of recipes on a set")
     s.add_argument("recipes", nargs="+")
