@@ -52,8 +52,14 @@ def pinned_ids() -> dict[str, str]:
 
 
 def write(photos: dict[str, store.Photo]) -> int:
-    rows = [{"id": p.id, "source": p.source, "file": Path(p.src).name, "use": use(p), "attrs": p.attrs}
-            for p in photos.values() if p.source in FETCHABLE]
+    """Add or update the registry's photos. Rows of photos not fetched on this machine stay:
+    a partial `ds fetch` must not shrink the manifest. Remove a photo by deleting its row."""
+    merged = {(r["source"], r["file"]): r for r in load()}
+    for p in photos.values():
+        if p.source in FETCHABLE:
+            merged[(p.source, Path(p.src).name)] = {
+                "id": p.id, "source": p.source, "file": Path(p.src).name, "use": use(p), "attrs": p.attrs}
+    rows = list(merged.values())
     rows.sort(key=lambda r: (r["source"], r["file"]))
     MANIFEST.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows))
     _write_credits(rows)
