@@ -8,7 +8,7 @@
   :root {
     --bg: #f6f5f2; --panel: #fff; --ink: #1d1c1a; --muted: #6b6862; --line: #e2dfd8;
     --pick: #1f8a4c; --reject: #c2402a; --remove: #8a5a00; --chip: #eeece6;
-    --img: clamp(130px, 13.5vw, 230px);
+    --img: clamp(140px, 16vw, 280px);
   }
   * { box-sizing: border-box; }
   body { margin: 0; font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink); background: var(--bg); }
@@ -37,9 +37,7 @@
   .cand.chosen { border-color: var(--pick); box-shadow: 0 0 0 3px #1f8a4c33; }
   .cand .key { position: absolute; top: -10px; left: -10px; width: 26px; height: 26px; border-radius: 50%; background: var(--ink); color: #fff; display: grid; place-items: center; font-weight: 600; font-size: 13px; }
   .cand img { width: var(--img); height: var(--img); display: block; image-rendering: pixelated; border-radius: 3px; background: var(--chip); }
-  .cand .knit { margin-top: 6px; }
   .cand .lbl { font-size: 11px; color: var(--muted); margin-top: 3px; display: flex; justify-content: space-between; }
-  .cand.hide-knit .knit, .cand.hide-knit .lbl.k { display: none; }
 
   .actions { margin-top: 18px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
   .btn-reject { border-color: var(--reject); color: var(--reject); }
@@ -86,15 +84,14 @@
         <span>Pick the best: <kbd>1</kbd>–<kbd id="maxKey">4</kbd> or click it</span>
         <button class="btn-reject" id="rejectBtn">None is good <kbd>X</kbd></button>
         <button class="btn-remove" id="removeBtn" title="Drop this photo from the dataset, for every recipe. It won't be generated again.">Remove photo <kbd>B</kbd></button>
-        <span class="muted"><kbd>←</kbd> <kbd>→</kbd> move · <kbd>V</kbd> teacher view · <kbd>K</kbd> 4-yarn row</span>
+        <span class="muted"><kbd>←</kbd> <kbd>→</kbd> move</span>
       </div>
       <div class="checklist">
         <div><b>1 · Same person</b><span class="muted">Recognizable: age, skin, hair, beard, glasses kept</span></div>
         <div><b>2 · Lined up</b><span class="muted">Eyes, mouth and head outline where they are in the photo</span></div>
         <div><b>3 · Nothing invented</b><span class="muted">No added props or text; nothing defining dropped</span></div>
         <div><b>4 · Clean pixel art</b><span class="muted">Flat color, clear outline, readable eyes</span></div>
-        <div><b>5 · Survives 4 yarns</b><span class="muted">Face still reads in the lower preview</span></div>
-        <div><b>6 · Consistent</b><span class="muted">Looks like your recent picks</span></div>
+        <div><b>5 · Consistent</b><span class="muted">Looks like your recent picks</span></div>
       </div>
       <div class="recent"><span class="muted">Your recent picks. Keep them looking like one set.</span><div class="imgs" id="recent"></div></div>
     </div>
@@ -121,10 +118,9 @@
       <li><b>Lined up with the photo.</b> Eyes, mouth, head outline and shoulders where they are in the photo, at the same size and angle. The small model learns a pixel-to-pixel mapping.</li>
       <li><b>Nothing invented, nothing defining lost.</b> No added hats, goggles, text or props. No dropped glasses, beard or headscarf.</li>
       <li><b>Clean pixel art.</b> Flat color, a clear dark outline, readable eyes and mouth. Not mush, not noise.</li>
-      <li><b>Survives 4 yarns.</b> The lower image on each card is a rough preview of the knitted piece. The face should still read there.</li>
       <li><b>Consistent.</b> Between two good ones, take the one most like your recent picks. One steady style teaches better than a mix.</li>
     </ol>
-    <p class="muted">Don't judge the background (it'll be flattened) or exact colors (the yarns are chosen later). But a skin tone that shifted, or a tint, does count.</p>
+    <p class="muted">Judge the sprite as it is. Don't try to imagine the knitted result: the knitting app does its own color work and dithering later. Don't judge the background (it'll be flattened) or exact colors (the yarns are chosen later). But a skin tone that shifted, or a tint, does count.</p>
 
     <h3>Keys</h3>
     <table class="keys">
@@ -132,8 +128,6 @@
       <tr><td><kbd>X</kbd></td><td>none is good</td></tr>
       <tr><td><kbd>B</kbd></td><td>remove the photo</td></tr>
       <tr><td><kbd>←</kbd> <kbd>→</kbd></td><td>previous / next, without deciding. To change a decision, go back and decide again.</td></tr>
-      <tr><td><kbd>V</kbd></td><td>show the teacher's full image instead of the 128 px sprite</td></tr>
-      <tr><td><kbd>K</kbd></td><td>show or hide the 4-yarn previews</td></tr>
       <tr><td><kbd>?</kbd></td><td>this guide</td></tr>
     </table>
   </div>
@@ -142,7 +136,7 @@
 
 <script>
 const $ = (id) => document.getElementById(id);
-let data, idx = 0, view = "sprite", showKnit = true;
+let data, idx = 0;
 const recent = [];
 
 function toast(msg) { const t = $("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("show"), 1200); }
@@ -173,12 +167,10 @@ function render() {
   it.seeds.forEach((seed, n) => {
     const card = document.createElement("div");
     const chosen = d && d.verdict === "pick" && d.seed === seed;
-    card.className = "cand" + (showKnit ? "" : " hide-knit") + (chosen ? " chosen" : "");
+    card.className = "cand" + (chosen ? " chosen" : "");
     card.innerHTML = `<div class="key">${n + 1}</div>
-      <img src="${img(view, it.photo, seed)}" alt="candidate ${n + 1}">
-      <div class="lbl"><span>${view === "sprite" ? "sprite, 128 px" : "teacher image"}</span><span>seed ${seed}</span></div>
-      <img class="knit" src="${img("knit", it.photo, seed)}" alt="4-yarn preview ${n + 1}">
-      <div class="lbl k"><span>4 yarns, rows for stitches</span></div>`;
+      <img src="${img("sprite", it.photo, seed)}" alt="candidate ${n + 1}">
+      <div class="lbl"><span>128 px sprite</span><span>seed ${seed}</span></div>`;
     card.onclick = () => decide("pick", seed);
     c.appendChild(card);
   });
@@ -188,7 +180,7 @@ function render() {
 function preload(i) {
   const it = items()[i]; if (!it) return;
   new Image().src = img("crop", it.photo);
-  it.seeds.forEach(s => { new Image().src = img(view, it.photo, s); new Image().src = img("knit", it.photo, s); });
+  it.seeds.forEach(s => { new Image().src = img("sprite", it.photo, s); });
 }
 
 function go(delta) {
@@ -224,8 +216,6 @@ document.addEventListener("keydown", (e) => {
   if (k === "b") return decide("exclude");
   if (e.key === "ArrowRight") return go(1);
   if (e.key === "ArrowLeft") return go(-1);
-  if (k === "v") { view = view === "sprite" ? "teacher" : "sprite"; return render(); }
-  if (k === "k") { showKnit = !showKnit; return render(); }
   if (e.key === "?") return $("guide").showModal();
 });
 

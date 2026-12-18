@@ -57,8 +57,7 @@ Change one thing: copy `recipes/v1.toml` to `v2.toml`, edit, run it on `golden`,
 ## Review
 
 `uv run ds review v1 --set golden-ff` opens a page on `127.0.0.1:8765`. For each photo it shows the
-candidates (the 128 px sprite, and a rough 4-yarn preview with rows for the stitch shape), and
-records one decision:
+candidates as 128 px sprites, which are what gets trained, and records one decision:
 
 - **Pick** the best candidate (`1`–`4`).
 - **None is good** (`X`): the photo gets another chance with the next recipe.
@@ -105,5 +104,4 @@ Unknown keys are an error, so a typo can't silently fall back to a default.
 
 ## Not built yet
 
-Grid snap, automatic checks (scores), export, and the real knit preview through pixinit's own
-palette and dither (the review page uses a rough k-means stand-in).
+Grid snap, automatic checks (scores), and export.

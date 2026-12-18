@@ -12,7 +12,6 @@ no images). The latest decision for a (photo, teacher key) wins, so changing you
 deciding again; a later pick or reject for that photo also lifts an exclusion.
 """
 
-import io
 import json
 import threading
 import time
@@ -22,10 +21,6 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlparse
 
-import cv2
-import numpy as np
-from PIL import Image
-
 from . import recipe as rc
 from . import store
 
@@ -33,10 +28,6 @@ DECISIONS = Path("reviews/decisions.jsonl")
 PAGE = Path(__file__).with_name("review.html")
 
 VERDICTS = {"pick", "reject", "exclude"}
-
-# Knitting: stitches are 1.5x taller than wide, so a square picture has 2/3 as many rows.
-KNIT_ROWS = 2 / 3
-KNIT_YARNS = 4
 
 _lock = threading.Lock()
 
@@ -61,24 +52,6 @@ def latest(decisions: list[dict], gen_key: str) -> tuple[dict[str, dict], set[st
     return by_photo, excluded(decisions)
 
 
-def knit_preview(sprite: Image.Image) -> bytes:
-    """A rough 4-yarn look: rows reduced for the stitch shape, then 4 colors by k-means.
-
-    Shown stretched back to square, the way the knitted piece looks. (pixinit's own palette and
-    dither pipeline will replace this.)
-    """
-    w, h = sprite.size
-    small = np.array(sprite.convert("RGB").resize((w, round(h * KNIT_ROWS)), Image.Resampling.BOX))
-    px = small.reshape(-1, 3).astype(np.float32)
-    cv2.setRNGSeed(0)
-    crit = (cv2.TERM_CRITERIA_EPS + cv2.TERM_CRITERIA_MAX_ITER, 25, 0.5)
-    _, labels, centers = cv2.kmeans(px, KNIT_YARNS, None, crit, 5, cv2.KMEANS_PP_CENTERS)
-    out = np.clip(centers[labels.flatten()], 0, 255).astype(np.uint8).reshape(small.shape)
-    buf = io.BytesIO()
-    Image.fromarray(out).save(buf, "PNG")
-    return buf.getvalue()
-
-
 class Review:
     def __init__(self, r: rc.Recipe, set_name: str):
         self.r = r
@@ -87,9 +60,7 @@ class Review:
         self.ids = store.read_set(set_name)
         self.id_set = set(self.ids)
         self.crop_d = store.STAGES / "crop" / r.crop_key()
-        self.gen_d = store.STAGES / "gen" / r.gen_key()
         self.post_d = store.STAGES / "post" / r.post_key()
-        self._knit: dict[tuple[str, int], bytes] = {}
 
     def items(self) -> dict:
         by_photo, bad = latest(load_decisions(), self.r.gen_key())
@@ -112,16 +83,8 @@ class Review:
             return None
         if kind == "crop":
             path = self.crop_d / f"{pid}.png"
-        elif kind in ("sprite", "teacher", "knit") and seed in self.r.seeds:
-            if kind == "knit":
-                key = (pid, seed)
-                if key not in self._knit:
-                    path = self.post_d / f"{pid}_s{seed}.png"
-                    if not path.exists():
-                        return None
-                    self._knit[key] = knit_preview(Image.open(path))
-                return self._knit[key]
-            path = (self.post_d if kind == "sprite" else self.gen_d) / f"{pid}_s{seed}.png"
+        elif kind == "sprite" and seed in self.r.seeds:
+            path = self.post_d / f"{pid}_s{seed}.png"
         else:
             return None
         return path.read_bytes() if path.exists() else None
