@@ -15,7 +15,7 @@ from .faces import best_face, detect_faces, yaw
 # time or, worse, slips into training. On FairFace it cut bad inputs from 33% to about 8%.
 # Front faces only (the user's call): head turn at most 0.15; tilt and pitch catch extremes.
 PORTRAIT = {"second_max": 0.5, "sharp_min": 80.0, "contrast_min": 32.0, "yaw_max": 0.15,
-            "roll_max": 10.0, "pitch_min": 0.45, "pitch_max": 0.70}
+            "roll_max": 10.0, "pitch_min": 0.45, "pitch_max": 0.70, "blank_max": 0.02}
 
 
 def is_portrait(q: dict | None, rule: dict = PORTRAIT) -> bool:
@@ -24,7 +24,8 @@ def is_portrait(q: dict | None, rule: dict = PORTRAIT) -> bool:
         return False
     return (q["second"] < rule["second_max"] and q["sharp"] >= rule["sharp_min"]
             and q["contrast"] >= rule["contrast_min"] and q["yaw"] <= rule["yaw_max"]
-            and abs(q["roll"]) <= rule["roll_max"] and rule["pitch_min"] <= q["pitch"] <= rule["pitch_max"])
+            and abs(q["roll"]) <= rule["roll_max"] and rule["pitch_min"] <= q["pitch"] <= rule["pitch_max"]
+            and q.get("blank", 1.0) <= rule["blank_max"])
 
 
 def measure(img_bgr: np.ndarray, zoom: float = 1.9) -> dict:
@@ -60,6 +61,11 @@ def measure(img_bgr: np.ndarray, zoom: float = 1.9) -> dict:
     # chin is up, higher when it's down.
     pitch = (ny - eye_y) / max(mouth_y - eye_y, 1e-6)
 
+    # Pure black inside the crop window: FairFace's rotation fill, letterboxing, frames.
+    x1, y1 = int(max(0, cx - side / 2)), int(max(0, cy - side / 2))
+    win = img_bgr[y1 : int(min(h, cy + side / 2)), x1 : int(min(w, cx + side / 2))]
+    blank = float((win.max(axis=2) < 8).mean()) if win.size else 1.0
+
     return {
         "faces": 1 + len(others),
         "second": round(second, 3),  # biggest other face / main face (0 = alone)
@@ -72,4 +78,5 @@ def measure(img_bgr: np.ndarray, zoom: float = 1.9) -> dict:
         "light": round(float(gray.mean()), 1),  # 0-255
         "contrast": round(float(gray.std()), 1),
         "outside": round(max(out_x, out_y) / side, 3),  # share of the crop window off the photo
+        "blank": round(blank, 3),  # share of the crop window that's pure black
     }
