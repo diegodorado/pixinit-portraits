@@ -60,6 +60,7 @@ class Review:
         self.ids = store.read_set(set_name)
         self.id_set = set(self.ids)
         self.crop_d = store.STAGES / "crop" / r.crop_key()
+        self.gen_d = store.STAGES / "gen" / r.gen_key()
         self.post_d = store.STAGES / "post" / r.post_key()
 
     def items(self) -> dict:
@@ -83,8 +84,8 @@ class Review:
             return None
         if kind == "crop":
             path = self.crop_d / f"{pid}.png"
-        elif kind == "sprite" and seed in self.r.seeds:
-            path = self.post_d / f"{pid}_s{seed}.png"
+        elif kind in ("drawing", "sprite") and seed in self.r.seeds:
+            path = (self.gen_d if kind == "drawing" else self.post_d) / f"{pid}_s{seed}.png"
         else:
             return None
         return path.read_bytes() if path.exists() else None

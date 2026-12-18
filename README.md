@@ -56,8 +56,10 @@ Change one thing: copy `recipes/v1.toml` to `v2.toml`, edit, run it on `golden`,
 
 ## Review
 
-`uv run ds review v1 --set golden-ff` opens a page on `127.0.0.1:8765`. For each photo it shows the
-candidates as 128 px sprites, which are what gets trained, and records one decision:
+`uv run ds review v1 --set golden-ff` opens a page on `127.0.0.1:8765`. For each photo it shows each
+candidate twice: the teacher's drawing (judged; decisions are keyed to it) and below it today's
+128 px sprite (the shrink step will change, so a flaw only there isn't a reason to reject). It
+records one decision:
 
 - **Pick** the best candidate (`1`–`4`).
 - **None is good** (`X`): the photo gets another chance with the next recipe.
