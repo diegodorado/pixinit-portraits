@@ -15,15 +15,12 @@ Sources:
              Records license, author and photo URL (needed for credit). Age and gender come
              later from `ds label` (CLIP, trained on FairFace's labels): FFHQ-Aging's labels are
              CC BY-NC-SA, so they aren't used.
-  p2a        murali1729S/portrait_2_avatar, CC BY-NC 4.0. Celebrity photos (CelebA-HQ-like).
 
     uv run fetch_faces.py fairface --split validation
     uv run fetch_faces.py ffhq --count 300
-    uv run fetch_faces.py p2a --shards 0 6 12
 """
 
 import argparse
-import hashlib
 import io
 import json
 import random
@@ -37,7 +34,6 @@ ROOT = Path("data/sources")
 LICENSES = {
     "fairface": "CC BY 4.0",
     "ffhq": "per photo (attrs: license, author, photo_url); compilation CC BY-NC-SA 4.0",
-    "p2a": "CC BY-NC 4.0",
 }
 
 FAIRFACE_AGE = ["0-2", "3-9", "10-19", "20-29", "30-39", "40-49", "50-59", "60-69", "70+"]
@@ -178,29 +174,6 @@ def fetch_ffhq(args) -> None:
     sink.close()
 
 
-def fetch_p2a(args) -> None:
-    import pyarrow.parquet as pq
-
-    sink = Sink("p2a")
-    seen = set()
-    for shard in args.shards:
-        f = hf_hub_download("murali1729S/portrait_2_avatar", f"data/train-{shard:05d}-of-00018.parquet",
-                            repo_type="dataset")
-        for i, row in enumerate(pq.read_table(f, columns=["input_image"]).to_pylist()):
-            name = f"{shard:02d}_{i:04d}.jpg"
-            if sink.has(name):
-                continue
-            img = Image.open(io.BytesIO(row["input_image"]["bytes"])).convert("RGB")
-            buf = io.BytesIO()
-            img.save(buf, "JPEG", quality=95)
-            h = hashlib.sha1(buf.getvalue()).hexdigest()
-            if h in seen:
-                continue
-            seen.add(h)
-            sink.add(name, buf.getvalue(), {})
-    sink.close()
-
-
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="source", required=True)
@@ -215,9 +188,6 @@ def main() -> None:
     s.add_argument("--any-license", action="store_true", help="include CC BY-NC photos")
     s.add_argument("--relabel", action="store_true", help="refresh labels of photos already fetched")
     s.set_defaults(fn=fetch_ffhq)
-    s = sub.add_parser("p2a")
-    s.add_argument("--shards", type=int, nargs="+", default=[0])
-    s.set_defaults(fn=fetch_p2a)
     args = ap.parse_args()
     args.fn(args)
 

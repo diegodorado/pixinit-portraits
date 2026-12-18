@@ -9,9 +9,6 @@ to JPEG on download, and another JPEG library can write other bytes: the manifes
 that the sets and review decisions use.
 
 CREDITS.md (in git) credits the photographers of every commercially usable photo listed.
-
-Not listed: the celebrity set (p2a), whose files can't be fetched again by name and which isn't
-used for training.
 """
 
 import json

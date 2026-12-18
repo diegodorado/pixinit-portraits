@@ -17,7 +17,6 @@ notes and roadmap). Licensing, from the photos to pixinit:
 uv sync                                    # Python 3.12; torch picks MPS on a Mac, CUDA on Linux
 uv run fetch_faces.py fairface             # 10,954 labeled photos of ordinary people (CC BY 4.0)
 uv run fetch_faces.py ffhq --count 300     # random FFHQ sample, 1024 px, commercially usable only
-uv run fetch_faces.py p2a --shards 0 6 12  # ~1,200 celebrity photos (non-commercial)
 uv run ds ingest                           # register them all, detect faces
 ```
 
@@ -30,7 +29,6 @@ the face adapter; SDXL: ~10 GB more).
 |---|---|---|---|---|---|
 | `fairface` | 10,954 (validation split; 87k more in train) | Ordinary people on Flickr, balanced by race group, gender and age, babies to 70+ | 448 px, face ~180–340 px | age, gender, race | CC BY 4.0 (commercial use OK, credit needed) |
 | `ffhq` | sampled from 70k | Ordinary people on Flickr, varied ages, glasses, hats; the best input so far | 1024 px, aligned | age, gender, glasses (FFHQ-Aging); license, author, photo URL | Per photo: 40,842 are CC BY 2.0, public domain, CC0 or US government work, and the fetcher samples only those by default. NVIDIA's compilation is CC BY-NC-SA 4.0 |
-| `p2a` | 1,211 | Celebrities, mostly young women; not the app's users | 1024 px | none | CC BY-NC 4.0 (non-commercial) |
 
 FairFace and the open-licensed FFHQ photos allow commercial use, with credit to the
 photographers (FFHQ's `author` and `photo_url`, kept per photo). `ds set --where use=commercial`
