@@ -4,7 +4,8 @@
 
 Verdicts, per photo and teacher key:
   pick     the best candidate (its seed)
-  reject   none of the candidates is good enough
+  reject   none of the candidates is good enough, with an optional reason:
+           style (not pixel art, a photo copy) or likeness (not the same person)
   exclude  remove the photo from the dataset, for every recipe; `ds run` skips it from then on
 
 Decisions are appended to reviews/decisions.jsonl (tracked in git: ids, keys and verdicts only,
@@ -28,6 +29,7 @@ DECISIONS = Path("reviews/decisions.jsonl")
 PAGE = Path(__file__).with_name("review.html")
 
 VERDICTS = {"pick", "reject", "exclude"}
+REASONS = {"style", "likeness"}  # why a reject; none means another reason
 
 _lock = threading.Lock()
 
@@ -73,7 +75,7 @@ class Review:
                 "photo": pid,
                 "source": self.photos[pid].source,
                 "seeds": seeds,
-                "decision": d and {k: d.get(k) for k in ("verdict", "seed")},
+                "decision": d and {k: d.get(k) for k in ("verdict", "seed", "reason")},
                 "excluded": pid in bad,
             })
         return {"recipe": self.r.name, "set": self.set_name, "gen": self.r.gen_key(),
@@ -95,10 +97,14 @@ class Review:
         if pid not in self.id_set or verdict not in VERDICTS:
             raise ValueError("bad photo or verdict")
         seed = body.get("seed")
+        reason = body.get("reason")
+        if reason is not None and (verdict != "reject" or reason not in REASONS):
+            raise ValueError(f"reason is for a reject, one of {sorted(REASONS)}")
         if verdict == "pick" and seed not in self.r.seeds:
             raise ValueError("pick needs one of the recipe's seeds")
         rec = {
             "photo": pid, "verdict": verdict, "seed": seed if verdict == "pick" else None,
+            **({"reason": reason} if reason else {}),
             "recipe": self.r.name, "gen": self.r.gen_key(), "post": self.r.post_key(),
             "at": time.strftime("%Y-%m-%dT%H:%M:%S"),
         }

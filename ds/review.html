@@ -49,6 +49,9 @@
   .recent { margin-top: 18px; }
   .recent .imgs { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
   .recent img { width: 64px; height: 64px; image-rendering: pixelated; border-radius: 3px; border: 1px solid var(--line); }
+  .done { display: none; margin: 0 0 18px; background: var(--panel); border: 2px solid var(--pick); border-radius: 10px; padding: 14px 18px; }
+  .done.show { display: block; }
+  .done b { color: var(--pick); font-size: 16px; }
   .toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); background: var(--ink); color: #fff; padding: 8px 14px; border-radius: 8px; opacity: 0; transition: opacity .2s; pointer-events: none; }
   .toast.show { opacity: .92; }
 
@@ -73,6 +76,7 @@
 </header>
 
 <main>
+  <div class="done" id="done"></div>
   <div class="stage">
     <div class="photo">
       <img id="photo" alt="The photo, as the teacher saw it">
@@ -83,16 +87,19 @@
       <div class="cands" id="cands"></div>
       <div class="actions">
         <span>Pick the best: <kbd>1</kbd>–<kbd id="maxKey">4</kbd> or click it</span>
-        <button class="btn-reject" id="rejectBtn">None is good <kbd>X</kbd></button>
+        <span>None is good:</span>
+        <button class="btn-reject" id="styleBtn" title="Not pixel art: a photo copy, smooth shading, no outline">Not pixel art <kbd>S</kbd></button>
+        <button class="btn-reject" id="likeBtn" title="Not the same person: age, face, skin, hair changed">Not them <kbd>L</kbd></button>
+        <button class="btn-reject" id="rejectBtn" title="Something else: invented props, mush, cut off...">Other <kbd>X</kbd></button>
         <button class="btn-remove" id="removeBtn" title="Drop this photo from the dataset, for every recipe. It won't be generated again.">Remove photo <kbd>B</kbd></button>
         <span class="muted"><kbd>←</kbd> <kbd>→</kbd> move</span>
       </div>
       <div class="checklist">
         <div><b>Judge the drawing (top)</b><span class="muted">The sprite below is today's shrink; that step will improve</span></div>
-        <div><b>1 · Same person</b><span class="muted">Recognizable: age, skin, hair, beard, glasses kept</span></div>
-        <div><b>2 · Lined up</b><span class="muted">Eyes, mouth and head outline where they are in the photo</span></div>
-        <div><b>3 · Nothing invented</b><span class="muted">No added props or text; nothing defining dropped</span></div>
-        <div><b>4 · Clean pixel art</b><span class="muted">Flat color, clear outline, readable eyes</span></div>
+        <div><b>1 · Real pixel art</b><span class="muted">Flat color, clear outline, readable eyes. Not a pixelated photo copy</span></div>
+        <div><b>2 · Same person</b><span class="muted">Recognizable: age, skin, hair, beard, glasses kept</span></div>
+        <div><b>3 · Roughly in place</b><span class="muted">Same framing and pose. Shapes may be simplified, not traced</span></div>
+        <div><b>4 · Nothing invented</b><span class="muted">No added props or text; nothing defining dropped</span></div>
         <div><b>5 · Consistent</b><span class="muted">Looks like your recent picks</span></div>
       </div>
       <div class="recent"><span class="muted">Your recent picks. Keep them looking like one set.</span><div class="imgs" id="recent"></div></div>
@@ -110,16 +117,16 @@
     <h3>One decision per photo</h3>
     <ul>
       <li><b>Pick the best</b> <kbd>1</kbd>–<kbd>4</kbd>: the one you'd most want the small model to copy.</li>
-      <li><b>None is good</b> <kbd>X</kbd>: the photo is fine, but no candidate is good enough. It gets another chance with the next recipe. <b>When in doubt, use this</b>: there are thousands of photos, and a wrong pair teaches the wrong thing.</li>
+      <li><b>None is good</b>: the photo is fine, but no candidate is good enough. It gets another chance with the next recipe. <b>When in doubt, use this</b>: there are thousands of photos, and a wrong pair teaches the wrong thing. Say why, so the next recipe knows what to fix: <kbd>S</kbd> not pixel art (a photo copy), <kbd>L</kbd> not the same person, <kbd>X</kbd> something else.</li>
       <li><b>Remove photo</b> <kbd>B</kbd>: the photo itself shouldn't be in the dataset, for any reason you judge (blurry, face cut off, several faces, side view, very dark, not a real photo…). It's dropped for every recipe and never generated again.</li>
     </ul>
 
     <h3>What makes a good pick, in order</h3>
     <ol>
+      <li><b>Real pixel art.</b> Flat color, a clear dark outline, readable eyes and mouth, shapes an artist would place pixel by pixel. A photo that only looks pixelated (smooth shading, photographic texture, every wrinkle copied) is out, however good the likeness.</li>
       <li><b>Same person.</b> Someone who knows them would recognize them: age, gender, skin tone, hair, facial hair and glasses carry over. A younger, prettier or different face is out, however nice it looks.</li>
-      <li><b>Lined up with the photo.</b> Eyes, mouth, head outline and shoulders where they are in the photo, at the same size and angle. The small model learns a pixel-to-pixel mapping.</li>
+      <li><b>Roughly in place.</b> Same framing, pose and head size as the photo. Pixel art simplifies: an eye drawn bigger, a jaw made rounder, hair as a few clean shapes are all fine. It isn't a tracing.</li>
       <li><b>Nothing invented, nothing defining lost.</b> No added hats, goggles, text or props. No dropped glasses, beard or headscarf.</li>
-      <li><b>Clean pixel art.</b> Flat color, a clear dark outline, readable eyes and mouth. Not mush, not noise.</li>
       <li><b>Consistent.</b> Between two good ones, take the one most like your recent picks. One steady style teaches better than a mix.</li>
     </ol>
     <h3>The two images on each card</h3>
@@ -132,7 +139,7 @@
     <h3>Keys</h3>
     <table class="keys">
       <tr><td><kbd>1</kbd>–<kbd>4</kbd></td><td>pick that one, and move on</td></tr>
-      <tr><td><kbd>X</kbd></td><td>none is good</td></tr>
+      <tr><td><kbd>S</kbd> <kbd>L</kbd> <kbd>X</kbd></td><td>none is good: not pixel art / not the same person / other</td></tr>
       <tr><td><kbd>B</kbd></td><td>remove the photo</td></tr>
       <tr><td><kbd>←</kbd> <kbd>→</kbd></td><td>previous / next, without deciding. To change a decision, go back and decide again.</td></tr>
       <tr><td><kbd>?</kbd></td><td>this guide</td></tr>
@@ -149,6 +156,7 @@ const recent = [];
 function toast(msg) { const t = $("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("show"), 1200); }
 const img = (kind, pid, seed) => `/img/${kind}/${pid}` + (seed === undefined ? "" : `/${seed}`);
 const items = () => data.items;
+const REASON = { style: "not pixel art", likeness: "not them" };
 const isOpen = (it) => !it.decision && !it.excluded && it.seeds.length;
 
 function counts() {
@@ -158,6 +166,7 @@ function counts() {
 }
 
 function render() {
+  $("done").classList.toggle("show", !items().some(isOpen));
   const it = items()[idx], d = it.decision, st = $("status");
   $("meta").textContent = `${data.recipe} on ${data.set}`;
   $("photo").src = img("crop", it.photo);
@@ -166,7 +175,7 @@ function render() {
   st.className = "status";
   if (it.excluded) { st.textContent = "Removed from the dataset"; st.classList.add("remove"); }
   else if (d && d.verdict === "pick") { st.textContent = `Picked ${it.seeds.indexOf(d.seed) + 1}`; st.classList.add("pick"); }
-  else if (d && d.verdict === "reject") { st.textContent = "None is good"; st.classList.add("reject"); }
+  else if (d && d.verdict === "reject") { st.textContent = "None is good" + (d.reason ? `: ${REASON[d.reason]}` : ""); st.classList.add("reject"); }
   else st.textContent = it.seeds.length ? "Undecided" : "Not generated yet";
   $("maxKey").textContent = Math.max(1, it.seeds.length);
 
@@ -198,22 +207,37 @@ function go(delta) {
     const j = (idx + delta * step + n) % n;
     if (!onlyOpen || isOpen(items()[j]) || delta < 0) { idx = j; return render(); }
   }
-  toast("All decided. Untick “only undecided” to revisit.");
+  render(); finished();
 }
 
-async function decide(verdict, seed) {
+// Nothing left: say so, with the tally, instead of leaving the last photo looking undecided.
+function finished() {
+  const all = items().filter(i => i.seeds.length);
+  const n = (f) => all.filter(f).length;
+  const picked = n(i => !i.excluded && i.decision?.verdict === "pick");
+  const none = n(i => !i.excluded && i.decision?.verdict === "reject");
+  const why = (r) => n(i => !i.excluded && i.decision?.verdict === "reject" && (i.decision.reason ?? null) === r);
+  const pct = picked + none ? Math.round(100 * picked / (picked + none)) : 0;
+  $("done").innerHTML = `<b>All ${all.length} decided. You're done with ${data.recipe} on ${data.set}.</b>
+    <div>${picked} picked, ${none} none good (${why("style")} not pixel art, ${why("likeness")} not them, ${why(null)} other),
+    ${n(i => i.excluded)} removed: <b>${pct}%</b> accepted. You can close this tab.</div>
+    <div class="muted">To change a decision, untick “only undecided” and use <kbd>←</kbd> <kbd>→</kbd>.</div>`;
+  $("done").classList.add("show");
+}
+
+async function decide(verdict, seed, reason) {
   const it = items()[idx];
   if (!it.seeds.length) return;
   const res = await fetch("/api/decision", { method: "POST", headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ photo: it.photo, verdict, seed: seed ?? null }) });
+    body: JSON.stringify({ photo: it.photo, verdict, seed: seed ?? null, reason: reason ?? null }) });
   if (!res.ok) { toast("Not saved: " + (await res.json()).error); return; }
-  it.decision = { verdict, seed: seed ?? null };
+  it.decision = { verdict, seed: seed ?? null, reason: reason ?? null };
   it.excluded = verdict === "exclude";
   if (verdict === "pick") {
     recent.unshift(img("drawing", it.photo, seed)); recent.length = Math.min(recent.length, 12);
     $("recent").innerHTML = recent.map(s => `<img src="${s}">`).join("");
   }
-  toast({ pick: `Picked ${it.seeds.indexOf(seed) + 1}`, reject: "None is good", exclude: "Photo removed" }[verdict]);
+  toast({ pick: `Picked ${it.seeds.indexOf(seed) + 1}`, reject: "None is good" + (reason ? `: ${REASON[reason]}` : ""), exclude: "Photo removed" }[verdict]);
   go(1);
 }
 
@@ -222,6 +246,8 @@ document.addEventListener("keydown", (e) => {
   const it = items()[idx], k = e.key.toLowerCase();
   if (/^[1-9]$/.test(k) && it.seeds[+k - 1] !== undefined) return decide("pick", it.seeds[+k - 1]);
   if (k === "x") return decide("reject");
+  if (k === "s") return decide("reject", undefined, "style");
+  if (k === "l") return decide("reject", undefined, "likeness");
   if (k === "b") return decide("exclude");
   if (e.key === "ArrowRight") return go(1);
   if (e.key === "ArrowLeft") return go(-1);
@@ -231,6 +257,8 @@ document.addEventListener("keydown", (e) => {
 $("helpBtn").onclick = () => $("guide").showModal();
 $("closeGuide").onclick = () => $("guide").close();
 $("rejectBtn").onclick = () => decide("reject");
+$("styleBtn").onclick = () => decide("reject", undefined, "style");
+$("likeBtn").onclick = () => decide("reject", undefined, "likeness");
 $("removeBtn").onclick = () => decide("exclude");
 $("onlyOpen").onchange = () => { if ($("onlyOpen").checked && !isOpen(items()[idx])) go(1); };
 
@@ -239,6 +267,7 @@ $("onlyOpen").onchange = () => { if ($("onlyOpen").checked && !isOpen(items()[id
   const first = items().findIndex(isOpen);
   idx = first >= 0 ? first : 0;
   render();
+  if (first < 0) finished();
   if (!localStorage.getItem("guideSeen") && location.hash !== "#noguide") { $("guide").showModal(); localStorage.setItem("guideSeen", "1"); }
 })();
 </script>
