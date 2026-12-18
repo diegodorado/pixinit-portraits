@@ -31,7 +31,7 @@ from . import store
 from .faces import best_face, crop_face, detect_faces, yaw
 from . import manifest
 from .prompt import who
-from .quality import PORTRAIT, is_portrait, measure
+from .quality import PORTRAIT, SKIP_AGES, is_portrait, measure
 from .post import quantize
 
 IMAGE_EXTS = {".jpg", ".jpeg", ".png", ".webp"}
@@ -170,7 +170,8 @@ def cmd_set(args) -> None:
             i for i in pool
             if i not in ids and photos[i].face and photos[i].face_square[2] >= args.min_face
             and yaw(photos[i].face) <= args.max_yaw
-            and (not args.portrait or is_portrait(photos[i].quality))
+            and (not args.portrait or (is_portrait(photos[i].quality)
+                                       and photos[i].attrs.get("age") not in SKIP_AGES))
             and all(photo_fields(photos[i]).get(k) == v for k, v in conds)
         ]
         rng = random.Random(args.seed)
@@ -416,7 +417,7 @@ def main() -> None:
                    help="only heads turned at most this much (0 = facing the camera, ~0.6 = profile)")
     s.add_argument("--from-set", help="draw from this set instead of all photos")
     s.add_argument("--portrait", action="store_true",
-                   help="only good portrait inputs: one clear face (see ds/quality.py)")
+                   help="only good portrait inputs: one clear face, no babies (see ds/quality.py)")
     s.add_argument("--seed", type=int, default=0)
     s.add_argument("--add", nargs="+", metavar="ID")
     s.add_argument("--remove", nargs="+", metavar="ID")

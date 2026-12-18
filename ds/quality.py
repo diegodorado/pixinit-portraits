@@ -19,6 +19,10 @@ PORTRAIT = {"second_max": 0.5, "sharp_min": 80.0, "contrast_min": 32.0, "yaw_max
             "color_min": 15.0}  # black-and-white photos give gray drawings (FFHQ's least colorful: ~30)
 
 
+# Ages left out of the dataset (the user's call, 2026-12-18: babies aren't wanted for training).
+SKIP_AGES = {"0-2"}
+
+
 def is_portrait(q: dict | None, rule: dict = PORTRAIT) -> bool:
     """One clear face: no rival face, sharp, with contrast, facing the camera."""
     if not q or q.get("faces", 0) == 0 or "roll" not in q:
