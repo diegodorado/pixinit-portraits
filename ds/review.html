@@ -91,7 +91,7 @@
         <button class="btn-reject" id="styleBtn" title="Not pixel art: a copy of the photo, smooth shading, no outline">Equals the photo <kbd>E</kbd></button>
         <button class="btn-reject" id="likeBtn" title="Not the same person: age, face, skin, hair changed">Not them <kbd>Q</kbd></button>
         <button class="btn-reject" id="rejectBtn" title="Something else: invented props, mush, cut off...">What the heck? <kbd>W</kbd></button>
-        <button class="btn-remove" id="removeBtn" title="Drop this photo from the dataset, for every recipe. It won't be generated again.">Remove photo <kbd>B</kbd></button>
+        <button class="btn-remove" id="removeBtn" title="Drop this photo from the dataset, for every recipe. It won't be generated again.">Remove photo <kbd>R</kbd></button>
         <span class="muted"><kbd>←</kbd> <kbd>→</kbd> move</span>
       </div>
       <div class="checklist">
@@ -118,7 +118,7 @@
     <ul>
       <li><b>Pick the best</b> <kbd>1</kbd>–<kbd>4</kbd>: the one you'd most want the small model to copy.</li>
       <li><b>None is good</b>: the photo is fine, but no candidate is good enough. It gets another chance with the next recipe. <b>When in doubt, use this</b>: there are thousands of photos, and a wrong pair teaches the wrong thing. Say why, so the next recipe knows what to fix: <kbd>E</kbd> equals the photo (not pixel art), <kbd>Q</kbd> not them (not the same person), <kbd>W</kbd> what the heck? (anything else). They sit right above <kbd>1</kbd>–<kbd>4</kbd>.</li>
-      <li><b>Remove photo</b> <kbd>B</kbd>: the photo itself shouldn't be in the dataset, for any reason you judge (blurry, face cut off, several faces, side view, very dark, not a real photo…). It's dropped for every recipe and never generated again.</li>
+      <li><b>Remove photo</b> <kbd>R</kbd>: the photo itself shouldn't be in the dataset, for any reason you judge (blurry, face cut off, several faces, side view, very dark, not a real photo…). It's dropped for every recipe and never generated again.</li>
     </ul>
 
     <h3>What makes a good pick, in order</h3>
@@ -140,7 +140,7 @@
     <table class="keys">
       <tr><td><kbd>1</kbd>–<kbd>4</kbd></td><td>pick that one, and move on</td></tr>
       <tr><td><kbd>E</kbd> <kbd>Q</kbd> <kbd>W</kbd></td><td>none is good: equals the photo / not them / what the heck?</td></tr>
-      <tr><td><kbd>B</kbd></td><td>remove the photo</td></tr>
+      <tr><td><kbd>R</kbd></td><td>remove the photo</td></tr>
       <tr><td><kbd>←</kbd> <kbd>→</kbd></td><td>previous / next, without deciding. To change a decision, go back and decide again.</td></tr>
       <tr><td><kbd>?</kbd></td><td>this guide</td></tr>
     </table>
@@ -248,7 +248,7 @@ document.addEventListener("keydown", (e) => {
   if (k === "w") return decide("reject");
   if (k === "e") return decide("reject", undefined, "style");
   if (k === "q") return decide("reject", undefined, "likeness");
-  if (k === "b") return decide("exclude");
+  if (k === "r") return decide("exclude");
   if (e.key === "ArrowRight") return go(1);
   if (e.key === "ArrowLeft") return go(-1);
   if (e.key === "?") return $("guide").showModal();
