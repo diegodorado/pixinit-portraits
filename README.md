@@ -1,15 +1,14 @@
 # pixinit-portraits
 
 A dataset factory: face photos in, pairs of photo and pixel-art portrait out, to train a small
-image-to-image model that runs in the browser for [pixinit](../pixinit) (knitting patterns).
-The plan and the reasoning are in `../pixinit/docs/portrait-to-pixel-art.md`.
+image-to-image model that runs in the browser for [pixinit](https://github.com/diegodorado/pixinit) (knitting patterns).
 
 A large "teacher" model (Stable Diffusion with a pixel-art LoRA) draws each portrait; the factory
 makes that repeatable and cheap to retune: cached stages, versioned recipes, a fixed golden set to
 compare recipes on.
 
 Background and plan: [docs/portrait-to-pixel-art.md](docs/portrait-to-pixel-art.md) (research
-notes, moved from pixinit). Licensing, from the photos to pixinit:
+notes and roadmap). Licensing, from the photos to pixinit:
 [docs/LICENSING.md](docs/LICENSING.md).
 
 ## Setup

@@ -1,7 +1,7 @@
 # Portrait to pixel art: research notes
 
 Notes from December 2026 on turning a face photo into a game-style pixel-art portrait that can
-be knitted in [pixinit](../../pixinit) (2–4 colors, stitches 1.5× taller than wide). Moved here
+be knitted in [pixinit](https://github.com/diegodorado/pixinit) (2–4 colors, stitches 1.5× taller than wide). Moved here
 from pixinit's `docs/`: this repo builds the dataset and the model, and pixinit only uses the
 model. Where a fact is marked *unverified*, check it before relying on it. Licensing has its own
 document: [LICENSING.md](LICENSING.md).
