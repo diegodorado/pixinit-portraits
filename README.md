@@ -8,6 +8,10 @@ A large "teacher" model (Stable Diffusion with a pixel-art LoRA) draws each port
 makes that repeatable and cheap to retune: cached stages, versioned recipes, a fixed golden set to
 compare recipes on.
 
+Background and plan: [docs/portrait-to-pixel-art.md](docs/portrait-to-pixel-art.md) (research
+notes, moved from pixinit). Licensing, from the photos to pixinit:
+[docs/LICENSING.md](docs/LICENSING.md).
+
 ## Setup
 
 ```sh
