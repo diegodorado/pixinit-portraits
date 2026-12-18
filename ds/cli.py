@@ -1,7 +1,8 @@
 """ds: the dataset factory's command line.
 
   ds ingest [--src DIR]                   register new photos (data/sources/* by default), detect faces
-  ds set NAME --random N | --add ID...    make or edit a photo set (e.g. golden)
+  ds quality                              measure photos as portrait inputs (ingest does it for new ones)
+  ds set NAME --random N | --add ID...    make or edit a photo set (e.g. golden); --portrait filters
   ds sets                                 list sets
   ds sheet NAME                           contact sheet of a set, labeled with ids
   ds run RECIPE --set NAME                crop -> teacher -> post, skipping what's cached
@@ -25,6 +26,7 @@ from PIL import Image, ImageDraw, ImageFont
 from . import recipe as rc
 from . import store
 from .faces import best_face, crop_face, detect_faces, yaw
+from .quality import PORTRAIT, is_portrait, measure
 from .post import quantize
 
 IMAGE_EXTS = {".jpg", ".jpeg", ".png", ".webp"}
@@ -69,7 +71,7 @@ def cmd_ingest(args) -> None:
         no_face += row is None
         p = store.Photo(id=pid, src=str(f), w=img.shape[1], h=img.shape[0],
                         face=None if row is None else [round(float(v), 2) for v in row],
-                        source=source, attrs=attrs)
+                        source=source, attrs=attrs, quality=measure(img))
         photos[pid] = p
         new.append(p)
         if len(new) % 1000 == 0:
@@ -77,6 +79,26 @@ def cmd_ingest(args) -> None:
             print(f"  {len(new)}...")
     store.append_photos(new[len(new) // 1000 * 1000 :])
     print(f"ingested {len(new)} new photos ({no_face} without a face); {len(photos)} total")
+
+
+def cmd_quality(args) -> None:
+    """Measure photos registered before quality.py existed (or all, with --redo)."""
+    photos = store.load_photos()
+    todo = [p for p in photos.values() if args.redo or p.quality is None]
+    for n, p in enumerate(todo, 1):
+        img = cv2.imread(p.src)
+        p.quality = measure(img) if img is not None else {"faces": 0}
+        if n % 1000 == 0:
+            print(f"  {n}/{len(todo)}")
+    store.save_photos(photos)
+    by_source: dict[str, list[int]] = {}
+    for p in photos.values():
+        c = by_source.setdefault(p.source, [0, 0])
+        c[0] += 1
+        c[1] += is_portrait(p.quality)
+    print(f"measured {len(todo)}. Portraits by {PORTRAIT}:")
+    for src, (n, ok) in sorted(by_source.items()):
+        print(f"  {src:<10} {ok:>6} of {n:>6} ({100 * ok / n:.0f}%)")
 
 
 # ---------------------------------------------------------------- sets
@@ -104,6 +126,7 @@ def cmd_set(args) -> None:
             i for i in pool
             if i not in ids and photos[i].face and photos[i].face_square[2] >= args.min_face
             and yaw(photos[i].face) <= args.max_yaw
+            and (not args.portrait or is_portrait(photos[i].quality))
             and all(photo_fields(photos[i]).get(k) == v for k, v in conds)
         ]
         rng = random.Random(args.seed)
@@ -319,6 +342,10 @@ def main() -> None:
     s.add_argument("--src", help="a folder of images (default: every data/sources/<source>/)")
     s.set_defaults(fn=cmd_ingest)
 
+    s = sub.add_parser("quality", help="measure photos as portrait inputs (faces, sharpness, ...)")
+    s.add_argument("--redo", action="store_true", help="re-measure every photo")
+    s.set_defaults(fn=cmd_quality)
+
     s = sub.add_parser("set", help="make or edit a photo set")
     s.add_argument("name")
     s.add_argument("--random", type=int, help="add N random photos (with a face)")
@@ -329,6 +356,8 @@ def main() -> None:
     s.add_argument("--max-yaw", type=float, default=float("inf"),
                    help="only heads turned at most this much (0 = facing the camera, ~0.6 = profile)")
     s.add_argument("--from-set", help="draw from this set instead of all photos")
+    s.add_argument("--portrait", action="store_true",
+                   help="only good portrait inputs: one clear face (see ds/quality.py)")
     s.add_argument("--seed", type=int, default=0)
     s.add_argument("--add", nargs="+", metavar="ID")
     s.add_argument("--remove", nargs="+", metavar="ID")

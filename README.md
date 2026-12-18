@@ -31,6 +31,13 @@ the face adapter; SDXL: ~10 GB more).
 
 Only FairFace allows commercial use. None of these is in git (see `.gitignore`).
 
+## What's kept where
+
+In git: code, recipes, `reviews/decisions.jsonl` and `sets/`. They hold ids and verdicts, never
+images, and they're the human work: the curation and the review. Everything in `data/` can be
+rebuilt: photos with `fetch_faces.py`, the registry with `ds ingest`, and generated images with
+`ds run` (photo ids are content hashes, and decisions are keyed by recipe and seed).
+
 ## Workflow
 
 ```sh
@@ -49,6 +56,8 @@ acceptance with `ds stats`. Rejected photos come back for every new recipe; remo
 | `ds ingest [--src DIR]` | Adds new photos to `data/photos.jsonl`, with the detected face |
 | `ds set NAME --random N` / `--add ID…` / `--remove ID…` | Makes or edits a photo set in `data/sets/` |
 | `ds set NAME --stratify race,gender,age3 --where source=fairface --max-yaw 0.4` | One photo per combination of labels; `--max-yaw` drops heads turned away |
+| `ds set NAME … --portrait` | Only good portrait inputs: one clear, sharp, front-facing face (`ds/quality.py`) |
+| `ds quality [--redo]` | Measures photos as portrait inputs (ingest does it for new photos) |
 | `ds sets` | Lists the sets |
 | `ds sheet NAME` | A contact sheet of a set, labeled with ids, to pick photos |
 | `ds run RECIPE --set NAME [--seeds …] [--limit N]` | Runs the stages, skipping cached outputs |
@@ -80,11 +89,12 @@ images. The latest decision per photo and teacher counts.
 ```
 recipes/*.toml           versioned settings (in git)
 reviews/decisions.jsonl  human review decisions (in git)
+sets/<name>.txt          photo sets, ids only (in git): golden-ff (42, balanced FairFace), golden-celeb (48), pool
 ds/                      the factory: faces, teacher, post, recipe, store, cli
 data/                    not in git
   sources/<source>/      source photos and meta.jsonl (labels), from fetch_faces.py
-  photos.jsonl           photo registry: id (sha1 of the file), source, labels, size, face
-  sets/<name>.txt        photo ids: golden-ff (42, balanced FairFace), golden-celeb (48), …
+  photos.jsonl           photo registry: id (sha1 of the file), source, labels, size, face,
+                         portrait measurements (ds quality)
   stages/crop/<key>/     face crop for the teacher, and a tight one for the IP-Adapter
   stages/gen/<key>/      the teacher's image per seed, and its timing
   stages/post/<key>/     the 128 px target sprite

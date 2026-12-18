@@ -2,7 +2,7 @@
 
 data/sources/<source>/             photos by source, with meta.jsonl (labels); see fetch_faces.py
 data/photos.jsonl                  one line per photo: id, source, path, size, labels, detected face
-data/sets/<name>.txt               photo ids, one per line (e.g. golden)
+sets/<name>.txt                    photo ids, one per line (in git; e.g. golden-ff)
 data/stages/crop/<key>/<id>.png    the face crop the teacher sees; <id>_ref.png for the IP-Adapter
 data/stages/gen/<key>/<id>_s<seed>.png / .json    the teacher's image, and its timing
 data/stages/post/<key>/<id>_s<seed>.png           the target sprite
@@ -16,7 +16,7 @@ from pathlib import Path
 ROOT = Path("data")
 SOURCES = ROOT / "sources"
 PHOTOS = ROOT / "photos.jsonl"
-SETS = ROOT / "sets"
+SETS = Path("sets")  # in git: photo ids only, like the decisions
 STAGES = ROOT / "stages"
 
 
@@ -29,6 +29,7 @@ class Photo:
     face: list[float] | None  # YuNet row: x, y, w, h, 5 landmarks (x, y), score
     source: str = ""
     attrs: dict = field(default_factory=dict)  # e.g. FairFace: age, gender, race
+    quality: dict | None = None  # portrait measurements, see quality.py
 
     @property
     def face_square(self):
