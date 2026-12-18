@@ -8,7 +8,12 @@ Sources:
              labeled with age band, gender and race group (balanced by design).
              --split validation (10,954 photos, one ~240 MB file) or train (86,744, four files).
   ffhq       NVlabs FFHQ via marcosv/ffhq-dataset. 70k Flickr photos, 1024 px, varied ages,
-             glasses, hats. Dataset license CC BY-NC-SA 4.0 (non-commercial). Random sample.
+             glasses, hats. Each photo keeps its own Flickr license (FFHQ's metadata, via
+             student/FFHQ); only NVIDIA's compilation and metadata are CC BY-NC-SA 4.0.
+             By default it samples only the 40,842 commercially usable photos (CC BY 2.0,
+             public domain, CC0, US government work); --any-license includes CC BY-NC.
+             Records license, author and photo URL (needed for credit), plus FFHQ-Aging's
+             labels: age group, gender, glasses (NUS-SRI-2025/FFHQ-Aging-Dataset).
   p2a        murali1729S/portrait_2_avatar, CC BY-NC 4.0. Celebrity photos (CelebA-HQ-like).
 
     uv run fetch_faces.py fairface --split validation
@@ -30,7 +35,7 @@ ROOT = Path("data/sources")
 
 LICENSES = {
     "fairface": "CC BY 4.0",
-    "ffhq": "CC BY-NC-SA 4.0 (dataset); images individually CC/public domain",
+    "ffhq": "per photo (attrs: license, author, photo_url); compilation CC BY-NC-SA 4.0",
     "p2a": "CC BY-NC 4.0",
 }
 
@@ -70,6 +75,15 @@ class Sink:
         self.known.add(name)
         self.added += 1
 
+    def relabel(self, labels_for) -> None:
+        """Rewrite every row's labels (e.g. after adding new ones); `ds ingest` picks them up."""
+        self.meta.close()
+        rows = [json.loads(l) for l in self.meta_path.read_text().splitlines() if l.strip()]
+        self.meta_path.write_text("".join(json.dumps({"file": r["file"], "attrs": labels_for(r["file"])}) + "\n"
+                                          for r in rows))
+        self.meta = self.meta_path.open("a")
+        print(f"relabeled {len(rows)} photos")
+
     def close(self) -> None:
         self.meta.close()
         print(f"{self.dir}: +{self.added} (total {len(self.known)})")
@@ -98,9 +112,39 @@ def fetch_fairface(args) -> None:
     sink.close()
 
 
+# Flickr licenses that allow commercial use (with credit, for CC BY).
+FFHQ_OPEN = {"Attribution License", "Public Domain Mark", "Public Domain Dedication (CC0)",
+             "United States Government Work"}
+# FFHQ-Aging's age groups, renamed to FairFace's bands where they line up, so age3 works.
+FFHQ_AGE = {"0-2": "0-2", "3-6": "3-9", "7-9": "3-9", "10-14": "10-19", "15-19": "10-19",
+            "20-29": "20-29", "30-39": "30-39", "40-49": "40-49", "50-69": "50-69", "70-120": "70+"}
+
+
+def ffhq_labels() -> dict[int, dict]:
+    """Per FFHQ id: license and credit (FFHQ metadata) and age, gender, glasses (FFHQ-Aging)."""
+    import csv
+
+    meta = json.load(open(hf_hub_download("student/FFHQ", "ffhq-dataset-v1.json", repo_type="dataset")))
+    aging = hf_hub_download("NUS-SRI-2025/FFHQ-Aging-Dataset", "labels/ffhq_aging_labels.csv",
+                            repo_type="dataset")
+    ages = {int(r["image_number"]): r for r in csv.DictReader(open(aging))}
+    out = {}
+    for k, v in meta.items():
+        m, a = v["metadata"], ages.get(int(k), {})
+        out[int(k)] = {"license": m["license"], "author": m["author"], "photo_url": m["photo_url"],
+                       "age": FFHQ_AGE.get(a.get("age_group", ""), ""), "gender": a.get("gender", ""),
+                       "glasses": a.get("glasses", "")}
+    return out
+
+
 def fetch_ffhq(args) -> None:
+    labels = ffhq_labels()
+    pool = sorted(k for k, v in labels.items() if args.any_license or v["license"] in FFHQ_OPEN)
+    print(f"sampling from {len(pool)} photos ({'any license' if args.any_license else 'commercially usable'})")
     sink = Sink("ffhq")
-    picks = random.Random(args.seed).sample(range(70000), args.count)
+    if args.relabel:  # rewrite meta.jsonl for the photos already here, then go on
+        sink.relabel(lambda name: labels[int(name[:5])])
+    picks = random.Random(args.seed).sample(pool, min(args.count, len(pool)))
     for n, k in enumerate(picks, 1):
         name = f"{k:05d}.jpg"
         if sink.has(name):
@@ -109,9 +153,9 @@ def fetch_ffhq(args) -> None:
         # Re-encode as JPEG (q95): a third of the size, and the teacher sees 512 px anyway.
         buf = io.BytesIO()
         Image.open(path).convert("RGB").save(buf, "JPEG", quality=95)
-        sink.add(name, buf.getvalue(), {})
+        sink.add(name, buf.getvalue(), labels[k])
         if n % 50 == 0:
-            print(f"  {n}/{args.count}")
+            print(f"  {n}/{len(picks)}")
     sink.close()
 
 
@@ -149,6 +193,8 @@ def main() -> None:
     s = sub.add_parser("ffhq")
     s.add_argument("--count", type=int, default=300)
     s.add_argument("--seed", type=int, default=0)
+    s.add_argument("--any-license", action="store_true", help="include CC BY-NC photos")
+    s.add_argument("--relabel", action="store_true", help="refresh labels of photos already fetched")
     s.set_defaults(fn=fetch_ffhq)
     s = sub.add_parser("p2a")
     s.add_argument("--shards", type=int, nargs="+", default=[0])

@@ -36,11 +36,12 @@ IMAGE_EXTS = {".jpg", ".jpeg", ".png", ".webp"}
 
 def _ingest_files(args) -> list[tuple[Path, str, dict]]:
     """(file, source, labels) to consider: data/sources/<source>/ with meta.jsonl, or --src."""
-    if args.src:
+    if args.src and not (Path(args.src) / "meta.jsonl").exists():
         src = Path(args.src)
         return [(f, src.name, {}) for f in sorted(src.rglob("*")) if f.suffix.lower() in IMAGE_EXTS]
+    dirs = [Path(args.src)] if args.src else sorted(p for p in store.SOURCES.glob("*") if p.is_dir())
     out = []
-    for d in sorted(p for p in store.SOURCES.glob("*") if p.is_dir()):
+    for d in dirs:
         meta_path = d / "meta.jsonl"
         meta = {}
         if meta_path.exists():
@@ -54,10 +55,13 @@ def _ingest_files(args) -> list[tuple[Path, str, dict]]:
 
 def cmd_ingest(args) -> None:
     photos = store.load_photos()
-    known_src = {p.src for p in photos.values()}
-    new, no_face = [], 0
+    known_src = {p.src: p for p in photos.values()}
+    new, no_face, relabeled = [], 0, 0
     for f, source, attrs in _ingest_files(args):
         if str(f) in known_src:
+            p = known_src[str(f)]
+            if p.attrs != attrs:  # the source's labels changed: keep the registry in step
+                p.attrs, relabeled = attrs, relabeled + 1
             continue
         data = f.read_bytes()
         pid = hashlib.sha1(data).hexdigest()[:12]
@@ -77,7 +81,11 @@ def cmd_ingest(args) -> None:
         if len(new) % 1000 == 0:
             store.append_photos(new[-1000:])
             print(f"  {len(new)}...")
-    store.append_photos(new[len(new) // 1000 * 1000 :])
+    if relabeled:
+        store.save_photos(photos)  # rewrites the whole registry, new photos included
+        print(f"updated labels of {relabeled} photos")
+    else:
+        store.append_photos(new[len(new) // 1000 * 1000 :])
     print(f"ingested {len(new)} new photos ({no_face} without a face); {len(photos)} total")
 
 
@@ -107,9 +115,18 @@ AGE3 = {"0-2": "child", "3-9": "child", "10-19": "child", "20-29": "adult", "30-
         "40-49": "adult", "50-59": "older", "60-69": "older", "70+": "older"}
 
 
+# Licenses that allow commercial use: whole sources, and Flickr licenses of single photos.
+COMMERCIAL_SOURCES = {"fairface"}
+COMMERCIAL_LICENSES = {"Attribution License", "Public Domain Mark", "Public Domain Dedication (CC0)",
+                       "United States Government Work"}
+
+
 def photo_fields(p: store.Photo) -> dict:
-    """What --where and --stratify can use: source, the photo's labels, and age3 (from age)."""
+    """What --where and --stratify can use: source, the photo's labels, age3 (from age), and
+    use (commercial or noncommercial, from the license)."""
     f = {"source": p.source, **p.attrs}
+    ok = p.source in COMMERCIAL_SOURCES or p.attrs.get("license") in COMMERCIAL_LICENSES
+    f["use"] = "commercial" if ok else "noncommercial"
     if "age" in p.attrs:
         f["age3"] = AGE3.get(p.attrs["age"], "")
     return f
