@@ -251,17 +251,44 @@ def cmd_run(args) -> None:
     post_d = store.stage_dir("post", r.post_key(), {"gen": r.gen_key(), "post": asdict(r.post)})
     print(f"recipe {r.name}: crop {r.crop_key()}  gen {r.gen_key()}  post {r.post_key()}")
 
+    # crop (and with a bg, the person's mask): all first, so the matte model is gone before the teacher
+    matte = None
+    bg = None
+    if r.crop.bg:
+        from .matte import flatten, hex_rgb
+
+        bg = hex_rgb(r.crop.bg)
+    for pid in ids:
+        p = photos[pid]
+        crop_png, ref_png = crop_d / f"{pid}.png", crop_d / f"{pid}_ref.png"
+        if crop_png.exists():
+            continue
+        img = cv2.imread(p.src)
+        crop = crop_face(img, p.face_square, r.crop_size, r.crop.zoom)
+        if bg:
+            if matte is None:
+                from .matte import Matte
+
+                matte = Matte()
+                print(f"background removal loaded on {matte.device}")
+            mask = matte.mask(crop)
+            Image.fromarray(crop).save(crop_d / f"{pid}_photo.png")
+            Image.fromarray(mask).save(crop_d / f"{pid}_mask.png")
+            crop = flatten(crop, mask, bg)
+        Image.fromarray(crop_face(img, p.face_square, r.crop.ref_size, r.crop.ref_zoom)).save(ref_png)
+        Image.fromarray(crop).save(crop_png)  # last: its existence marks the crop as done
+    if matte is not None:
+        del matte
+        import gc
+
+        gc.collect()
+
     teacher = None
     made = cached = 0
     t_gen = 0.0
     for n, pid in enumerate(ids, 1):
         p = photos[pid]
-        # crop
         crop_png, ref_png = crop_d / f"{pid}.png", crop_d / f"{pid}_ref.png"
-        if not crop_png.exists():
-            img = cv2.imread(p.src)
-            Image.fromarray(crop_face(img, p.face_square, r.crop_size, r.crop.zoom)).save(crop_png)
-            Image.fromarray(crop_face(img, p.face_square, r.crop.ref_size, r.crop.ref_zoom)).save(ref_png)
         crop = ref = None
         for seed in r.seeds:
             gen_png = gen_d / f"{pid}_s{seed}.png"
@@ -292,7 +319,8 @@ def cmd_run(args) -> None:
                 cached += 1
             # post
             if not post_png.exists():
-                quantize(Image.open(gen_png), r.post.px, r.post.colors).save(post_png)
+                mask = Image.open(crop_d / f"{pid}_mask.png") if bg and r.post.bg_lock else None
+                quantize(Image.open(gen_png), r.post.px, r.post.colors, mask, bg).save(post_png)
     if teacher is not None:
         teacher.close()
     avg = f", {t_gen / made:.1f}s each" if made else ""

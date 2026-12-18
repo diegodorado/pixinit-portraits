@@ -24,12 +24,17 @@ class CropParams:
     zoom: float = 1.9  # main crop: face size x zoom
     ref_zoom: float = 1.2  # tight crop for the IP-Adapter
     ref_size: int = 224
+    # Background: "" keeps the photo's; a color like "#808080" puts the person (matte.py) on it,
+    # so the teacher draws a flat background. The untouched crop is kept as <id>_photo.png.
+    bg: str = ""
 
 
 @dataclass
 class PostParams:
     px: int = 128
     colors: int = 8
+    # With a [crop] bg: pixels well outside the person become exactly that color, one of `colors`.
+    bg_lock: bool = True
 
 
 @dataclass
@@ -46,7 +51,7 @@ class Recipe:
 
     # Stage keys. The crop size comes from the backend, so it is part of the crop key.
     def crop_key(self) -> str:
-        return _hash({"crop": asdict(self.crop), "size": self.crop_size})
+        return _hash({"crop": _drop_empty(asdict(self.crop), "bg"), "size": self.crop_size})
 
     def gen_key(self) -> str:
         t = asdict(self.teacher)
@@ -55,7 +60,15 @@ class Recipe:
         return _hash({"crop": self.crop_key(), "teacher": t})
 
     def post_key(self) -> str:
-        return _hash({"gen": self.gen_key(), "post": asdict(self.post)})
+        post = asdict(self.post)
+        if not self.crop.bg:
+            del post["bg_lock"]  # only means something with a bg; keeps older keys
+        return _hash({"gen": self.gen_key(), "post": post})
+
+
+def _drop_empty(d: dict, *keys: str) -> dict:
+    """Leave out new settings still at their empty default, so older recipes keep their keys."""
+    return {k: v for k, v in d.items() if not (k in keys and not v)}
 
 
 def _hash(obj) -> str:
