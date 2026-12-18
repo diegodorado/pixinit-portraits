@@ -2,6 +2,7 @@
 
   ds ingest [--src DIR]                   register new photos (data/sources/* by default), detect faces
   ds fetch [--all]                        fresh clone: download the manifest's photos, ingest them
+  ds label [--source ffhq]                age and gender labels from CLIP, trained on FairFace
   ds manifest                             rewrite manifest.jsonl and CREDITS.md (ingest does it too)
   ds quality                              measure photos as portrait inputs (ingest does it for new ones)
   ds set NAME --random N | --add ID...    make or edit a photo set (e.g. golden); --portrait filters
@@ -389,6 +390,10 @@ def main() -> None:
     s.add_argument("--all", action="store_true", help="non-commercial photos too (review only, never training)")
     s.add_argument("--source", nargs="+", help="only these sources, e.g. ffhq")
     s.set_defaults(fn=cmd_fetch)
+
+    s = sub.add_parser("label", help="age and gender for sources without usable labels (CLIP, see ds/labels.py)")
+    s.add_argument("--source", nargs="+", default=["ffhq"])
+    s.set_defaults(fn=lambda a: __import__("ds.labels", fromlist=["run"]).run(a.source))
 
     s = sub.add_parser("manifest", help="rewrite manifest.jsonl and CREDITS.md from the registry")
     s.set_defaults(fn=cmd_manifest)

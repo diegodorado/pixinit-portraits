@@ -1,0 +1,22 @@
+# v3 on 31 photos: 77% accepted on the v2 comparison set (2 fixed, 2 broken), 75% on fresh FFHQ.
+# Both breaks were FFHQ photos whose FFHQ-Aging band "50-69" read as "an older woman/man".
+# v4: the same teacher, but FFHQ's age and gender now come from CLIP trained on FairFace's
+# labels (ds label): commercially usable, and in FairFace's narrower bands (50-59, 60-69).
+seeds = [42, 43, 44, 45]
+
+[crop]
+zoom = 1.9
+
+[teacher]
+backend = "sd15"
+cond = "img2img"
+strength = 0.5
+face = 0.6
+guidance = 1.5
+prompt = "pixel art portrait of {who}, 16-bit retro game style, accurate likeness of the person, natural eye color, keep glasses and facial hair, clean flat colors, dark outline, plain background"
+neg = "photorealistic, smooth, blurry, 3d render, glowing eyes, bright blue eyes, colored eyes, doll face, anime, text, letters, watermark"
+labels = "clip-l14-fairface-v1"
+
+[post]
+px = 128
+colors = 8

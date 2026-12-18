@@ -12,8 +12,9 @@ Sources:
              student/FFHQ); only NVIDIA's compilation and metadata are CC BY-NC-SA 4.0.
              By default it samples only the 40,842 commercially usable photos (CC BY 2.0,
              public domain, CC0, US government work); --any-license includes CC BY-NC.
-             Records license, author and photo URL (needed for credit), plus FFHQ-Aging's
-             labels: age group, gender, glasses (NUS-SRI-2025/FFHQ-Aging-Dataset).
+             Records license, author and photo URL (needed for credit). Age and gender come
+             later from `ds label` (CLIP, trained on FairFace's labels): FFHQ-Aging's labels are
+             CC BY-NC-SA, so they aren't used.
   p2a        murali1729S/portrait_2_avatar, CC BY-NC 4.0. Celebrity photos (CelebA-HQ-like).
 
     uv run fetch_faces.py fairface --split validation
@@ -79,7 +80,7 @@ class Sink:
         """Rewrite every row's labels (e.g. after adding new ones); `ds ingest` picks them up."""
         self.meta.close()
         rows = [json.loads(l) for l in self.meta_path.read_text().splitlines() if l.strip()]
-        self.meta_path.write_text("".join(json.dumps({"file": r["file"], "attrs": labels_for(r["file"])}) + "\n"
+        self.meta_path.write_text("".join(json.dumps({"file": r["file"], "attrs": {**r["attrs"], **labels_for(r["file"])}}) + "\n"
                                           for r in rows))
         self.meta = self.meta_path.open("a")
         print(f"relabeled {len(rows)} photos")
@@ -153,26 +154,12 @@ def _ffhq_one(sink: "Sink", k: int, labels: dict) -> None:
 # Flickr licenses that allow commercial use (with credit, for CC BY).
 FFHQ_OPEN = {"Attribution License", "Public Domain Mark", "Public Domain Dedication (CC0)",
              "United States Government Work"}
-# FFHQ-Aging's age groups, renamed to FairFace's bands where they line up, so age3 works.
-FFHQ_AGE = {"0-2": "0-2", "3-6": "3-9", "7-9": "3-9", "10-14": "10-19", "15-19": "10-19",
-            "20-29": "20-29", "30-39": "30-39", "40-49": "40-49", "50-69": "50-69", "70-120": "70+"}
-
-
 def ffhq_labels() -> dict[int, dict]:
-    """Per FFHQ id: license and credit (FFHQ metadata) and age, gender, glasses (FFHQ-Aging)."""
-    import csv
-
+    """Per FFHQ id: license and credit, from FFHQ's metadata (via student/FFHQ). Facts the photo
+    licenses require us to credit; the metadata file itself is CC BY-NC-SA and isn't copied."""
     meta = json.load(open(hf_hub_download("student/FFHQ", "ffhq-dataset-v1.json", repo_type="dataset")))
-    aging = hf_hub_download("NUS-SRI-2025/FFHQ-Aging-Dataset", "labels/ffhq_aging_labels.csv",
-                            repo_type="dataset")
-    ages = {int(r["image_number"]): r for r in csv.DictReader(open(aging))}
-    out = {}
-    for k, v in meta.items():
-        m, a = v["metadata"], ages.get(int(k), {})
-        out[int(k)] = {"license": m["license"], "author": m["author"], "photo_url": m["photo_url"],
-                       "age": FFHQ_AGE.get(a.get("age_group", ""), ""), "gender": a.get("gender", ""),
-                       "glasses": a.get("glasses", "")}
-    return out
+    return {int(k): {"license": v["metadata"]["license"], "author": v["metadata"]["author"],
+                     "photo_url": v["metadata"]["photo_url"]} for k, v in meta.items()}
 
 
 def fetch_ffhq(args) -> None:

@@ -1,4 +1,4 @@
-# img2pxl
+# pixinit-portraits
 
 A dataset factory: face photos in, pairs of photo and pixel-art portrait out, to train a small
 image-to-image model that runs in the browser for [pixinit](../pixinit) (knitting patterns).
@@ -41,7 +41,7 @@ the main source. None of these is in git (see `.gitignore`).
 ## On a new machine
 
 ```sh
-git clone … && cd img2pxl && uv sync
+git clone https://github.com/diegodorado/pixinit-portraits && cd pixinit-portraits && uv sync
 uv run ds fetch          # downloads the manifest's commercially usable photos, same ids as here
 uv run ds fetch --all    # plus the non-commercial ones (review only, never training)
 ```
@@ -81,7 +81,7 @@ acceptance with `ds stats`. Rejected photos come back for every new recipe; remo
 | `ds stats [RECIPE…]` | Review results per recipe and set: picked, none is good, removed, still open, acceptance rate |
 | `ds compare RECIPE… --set NAME` | The photo next to each recipe's sprites, per seed |
 
-`img2pxl.py` is the quick way to try settings on a few photos without the factory.
+`portrait.py` is the quick way to try settings on a few photos without the factory.
 
 ## Review
 

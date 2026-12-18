@@ -68,6 +68,19 @@ BACKENDS = {
         size=1024, steps=6, guidance=1.0, lcm=True,
         ip_adapter=SDXL_FACE,
     ),
+    # The same author's pixel-art LoRA as sd15's, for SDXL, under CreativeML OpenRAIL-M (outputs
+    # usable commercially). sd15's LoRA has a Civitai license without "sell generated images".
+    "sdxl-redmond": Backend(
+        family="sdxl",
+        base="stabilityai/stable-diffusion-xl-base-1.0",
+        controlnet="diffusers/controlnet-canny-sdxl-1.0",
+        vae="madebyollin/sdxl-vae-fp16-fix",
+        loras=(("artificialguybr/PixelArtRedmond", "PixelArtRedmond-Lite64.safetensors"),
+               ("latent-consistency/lcm-lora-sdxl", None)),
+        size=1024, steps=6, guidance=1.0, lcm=True,
+        ip_adapter=SDXL_FACE,
+        prompt_prefix="Pixel Art, PixArFK, ",
+    ),
     "sd15": Backend(
         family="sd15",
         base="stable-diffusion-v1-5/stable-diffusion-v1-5",
@@ -192,6 +205,9 @@ class TeacherParams:
     guidance: float | None = None  # default per backend; <= 1 ignores neg
     prompt: str = PROMPT
     neg: str = NEG
+    # Where the {who} labels come from (see labels.py). Not used to generate: it's only here so a
+    # change of labels gets its own cache key. Left out of the key when empty (recipes v1-v3).
+    labels: str = ""
 
 
 class Teacher:

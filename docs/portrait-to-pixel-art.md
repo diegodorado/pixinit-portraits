@@ -104,7 +104,7 @@ style prompt, then snapped to the grid.
   beards), 1024 px. The best input tried so far. NVIDIA's compilation and metadata are CC BY-NC-SA,
   but each photo keeps its own Flickr license, recorded in FFHQ's metadata: 40,842 are CC BY 2.0,
   public domain, CC0 or US government work, so they allow commercial use (with credit, for CC BY).
-  img2pxl samples only those, and keeps each photo's author and URL. Age and gender come from
+  We sample only those, and keeps each photo's author and URL. Age and gender come from
   `ds label`: CLIP embeddings with a classifier trained on FairFace's labels. (FFHQ-Aging has
   labels for FFHQ, but they are CC BY-NC-SA.)
 - [FairFace](https://huggingface.co/datasets/HuggingFaceM4/FairFace): CC BY 4.0, balanced by race
@@ -116,7 +116,7 @@ style prompt, then snapped to the grid.
 
 Input quality matters as much as the teacher. In the first reviews most removals were bad inputs:
 two faces, blur, a turned or tilted head, black fill from rotation, black-and-white photos.
-img2pxl's portrait filter (`ds/quality.py`) now rejects those before generating.
+The portrait filter (`ds/quality.py`) now rejects those before generating.
 
 ### Teacher candidates
 

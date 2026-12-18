@@ -49,7 +49,10 @@ class Recipe:
         return _hash({"crop": asdict(self.crop), "size": self.crop_size})
 
     def gen_key(self) -> str:
-        return _hash({"crop": self.crop_key(), "teacher": asdict(self.teacher)})
+        t = asdict(self.teacher)
+        if not t["labels"]:
+            del t["labels"]  # keeps the keys of recipes from before the field existed
+        return _hash({"crop": self.crop_key(), "teacher": t})
 
     def post_key(self) -> str:
         return _hash({"gen": self.gen_key(), "post": asdict(self.post)})

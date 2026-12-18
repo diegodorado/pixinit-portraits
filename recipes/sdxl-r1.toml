@@ -1,0 +1,20 @@
+# v4 on SDXL with PixelArtRedmond SDXL (OpenRAIL-M): a style check of the license-clean teacher.
+# One seed on 5 FFHQ photos; slow on the M1, so real tuning happens on the 3080.
+seeds = [42]
+
+[crop]
+zoom = 1.9
+
+[teacher]
+backend = "sdxl-redmond"
+cond = "img2img"
+strength = 0.5
+face = 0.6
+guidance = 1.5
+prompt = "pixel art portrait of {who}, 16-bit retro game style, accurate likeness of the person, natural eye color, keep glasses and facial hair, clean flat colors, dark outline, plain background"
+neg = "photorealistic, smooth, blurry, 3d render, glowing eyes, bright blue eyes, colored eyes, doll face, anime, text, letters, watermark"
+labels = "clip-l14-fairface-v1"
+
+[post]
+px = 128
+colors = 8
