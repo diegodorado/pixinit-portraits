@@ -1,6 +1,8 @@
 """ds: the dataset factory's command line.
 
   ds ingest [--src DIR]                   register new photos (data/sources/* by default), detect faces
+  ds fetch [--all]                        fresh clone: download the manifest's photos, ingest them
+  ds manifest                             rewrite manifest.jsonl and CREDITS.md (ingest does it too)
   ds quality                              measure photos as portrait inputs (ingest does it for new ones)
   ds set NAME --random N | --add ID...    make or edit a photo set (e.g. golden); --portrait filters
   ds sets                                 list sets
@@ -26,6 +28,7 @@ from PIL import Image, ImageDraw, ImageFont
 from . import recipe as rc
 from . import store
 from .faces import best_face, crop_face, detect_faces, yaw
+from . import manifest
 from .prompt import who
 from .quality import PORTRAIT, is_portrait, measure
 from .post import quantize
@@ -57,6 +60,7 @@ def _ingest_files(args) -> list[tuple[Path, str, dict]]:
 def cmd_ingest(args) -> None:
     photos = store.load_photos()
     known_src = {p.src: p for p in photos.values()}
+    pinned = manifest.pinned_ids()  # ids the sets and decisions use, whatever the file's bytes
     new, no_face, relabeled = [], 0, 0
     for f, source, attrs in _ingest_files(args):
         if str(f) in known_src:
@@ -65,7 +69,7 @@ def cmd_ingest(args) -> None:
                 p.attrs, relabeled = attrs, relabeled + 1
             continue
         data = f.read_bytes()
-        pid = hashlib.sha1(data).hexdigest()[:12]
+        pid = pinned.get(str(f)) or hashlib.sha1(data).hexdigest()[:12]
         if pid in photos:
             continue
         img = cv2.imread(str(f))
@@ -88,6 +92,32 @@ def cmd_ingest(args) -> None:
     else:
         store.append_photos(new[len(new) // 1000 * 1000 :])
     print(f"ingested {len(new)} new photos ({no_face} without a face); {len(photos)} total")
+    if new or relabeled:
+        print(f"manifest.jsonl and CREDITS.md: {manifest.write(photos)} photos")
+
+
+def cmd_manifest(args) -> None:
+    print(f"manifest.jsonl and CREDITS.md: {manifest.write(store.load_photos())} photos")
+
+
+def cmd_fetch(args) -> None:
+    """Rebuild data/ on a fresh clone: download the manifest's photos, then ingest them."""
+    from .sources import fetch_files
+
+    rows = [r for r in manifest.load() if args.all or r["use"] == "commercial"]
+    if args.source:
+        rows = [r for r in rows if r["source"] in args.source]
+    by_source: dict[str, list[dict]] = {}
+    for r in rows:
+        by_source.setdefault(r["source"], []).append(r)
+    for source, rs in sorted(by_source.items()):
+        print(f"{source}: {len(rs)} photos")
+        fetch_files(source, [r["file"] for r in rs], {r["file"]: r["attrs"] for r in rs})
+    cmd_ingest(argparse.Namespace(src=None))
+    have = store.load_photos()
+    missing = [r["id"] for r in rows if r["id"] not in have]
+    print(f"{len(rows) - len(missing)} of {len(rows)} manifest photos registered"
+          + (f"; missing: {missing[:5]}..." if missing else ""))
 
 
 def cmd_quality(args) -> None:
@@ -116,18 +146,11 @@ AGE3 = {"0-2": "child", "3-9": "child", "10-19": "child", "20-29": "adult", "30-
         "40-49": "adult", "50-59": "older", "60-69": "older", "70+": "older"}
 
 
-# Licenses that allow commercial use: whole sources, and Flickr licenses of single photos.
-COMMERCIAL_SOURCES = {"fairface"}
-COMMERCIAL_LICENSES = {"Attribution License", "Public Domain Mark", "Public Domain Dedication (CC0)",
-                       "United States Government Work"}
-
-
 def photo_fields(p: store.Photo) -> dict:
     """What --where and --stratify can use: source, the photo's labels, age3 (from age), and
     use (commercial or noncommercial, from the license)."""
     f = {"source": p.source, **p.attrs}
-    ok = p.source in COMMERCIAL_SOURCES or p.attrs.get("license") in COMMERCIAL_LICENSES
-    f["use"] = "commercial" if ok else "noncommercial"
+    f["use"] = manifest.use(p)
     if "age" in p.attrs:
         f["age3"] = AGE3.get(p.attrs["age"], "")
     return f
@@ -361,6 +384,14 @@ def main() -> None:
     s = sub.add_parser("ingest", help="register new photos and detect faces")
     s.add_argument("--src", help="a folder of images (default: every data/sources/<source>/)")
     s.set_defaults(fn=cmd_ingest)
+
+    s = sub.add_parser("fetch", help="download the manifest's photos (on a fresh clone) and ingest them")
+    s.add_argument("--all", action="store_true", help="non-commercial photos too (review only, never training)")
+    s.add_argument("--source", nargs="+", help="only these sources, e.g. ffhq")
+    s.set_defaults(fn=cmd_fetch)
+
+    s = sub.add_parser("manifest", help="rewrite manifest.jsonl and CREDITS.md from the registry")
+    s.set_defaults(fn=cmd_manifest)
 
     s = sub.add_parser("quality", help="measure photos as portrait inputs (faces, sharpness, ...)")
     s.add_argument("--redo", action="store_true", help="re-measure every photo")

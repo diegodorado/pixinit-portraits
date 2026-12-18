@@ -34,11 +34,20 @@ photographers (FFHQ's `author` and `photo_url`, kept per photo). `ds set --where
 keeps only those. FairFace photos are small and often crowded, so few pass `--portrait`: FFHQ is
 the main source. None of these is in git (see `.gitignore`).
 
+## On a new machine
+
+```sh
+git clone … && cd img2pxl && uv sync
+uv run ds fetch          # downloads the manifest's commercially usable photos, same ids as here
+uv run ds fetch --all    # plus the non-commercial ones (review only, never training)
+```
+
 ## What's kept where
 
-In git: code, recipes, `reviews/decisions.jsonl` and `sets/`. They hold ids and verdicts, never
+In git: code, recipes, `reviews/decisions.jsonl`, `sets/`, `manifest.jsonl` (every fetchable
+photo: id, source, file, commercial or not, labels and credit) and `CREDITS.md` (generated from it). They hold ids and verdicts, never
 images, and they're the human work: the curation and the review. Everything in `data/` can be
-rebuilt: photos with `fetch_faces.py`, the registry with `ds ingest`, and generated images with
+rebuilt: photos and the registry with `ds fetch`, and generated images with
 `ds run` (photo ids are content hashes, and decisions are keyed by recipe and seed).
 
 ## Workflow
