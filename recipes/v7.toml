@@ -1,0 +1,22 @@
+# v6 on round6: 64% accepted; likeness the main reject. Stubble shadows were drawn as full moustaches.
+# v7 (sweep7 column f4-cute): cuteness over exact likeness; men are drawn clean-shaven unless CLIP
+# is confident of a beard or moustache (labels +facial-hair, ds/labels.py). Everything else as v6.
+seeds = [42, 43, 44, 45]
+
+[crop]
+zoom = 1.9
+bg = "#808080"
+
+[teacher]
+backend = "sd15"
+cond = "img2img"
+strength = 0.55
+face = 0.4
+guidance = 1.5
+prompt = "cute charming pixel art portrait of {who}, 16-bit retro game style, adorable friendly look, soft appealing features, recognizable likeness, natural eye color, keep glasses, clean flat colors, dark outline, plain background"
+neg = "photorealistic, smooth, blurry, 3d render, glowing eyes, bright blue eyes, colored eyes, doll face, anime, text, letters, watermark, ugly, unflattering, creepy, harsh wrinkles, distorted face"
+labels = "clip-l14-fairface-v1+facial-hair"
+
+[post]
+px = 128
+colors = 8
