@@ -87,9 +87,9 @@
       <div class="actions">
         <span>Pick the best: <kbd>1</kbd>–<kbd id="maxKey">4</kbd> or click it</span>
         <span>None is good:</span>
-        <button class="btn-reject" id="styleBtn" title="Not pixel art: a copy of the photo, smooth shading, no outline">Equals the photo <kbd>E</kbd></button>
         <button class="btn-reject" id="likeBtn" title="Not the same person: age, face, skin, hair changed">Not them <kbd>Q</kbd></button>
-        <button class="btn-reject" id="rejectBtn" title="Something else: invented props, mush, cut off...">What the heck? <kbd>W</kbd></button>
+        <button class="btn-reject" id="rejectBtn" title="Any other flaw: invented props or text, mush, broken eyes, cut off...">Other flaw <kbd>W</kbd></button>
+        <button class="btn-reject" id="styleBtn" title="Not pixel art: a copy of the photo, smooth shading, no outline">Equals the photo <kbd>E</kbd></button>
         <button class="btn-remove" id="removeBtn" title="Drop this photo from the dataset, for every recipe. It won't be generated again.">Remove photo <kbd>R</kbd></button>
         <span class="muted">One decision per photo, final: no going back</span>
       </div>
@@ -116,7 +116,7 @@
     <h3>One decision per photo</h3>
     <ul>
       <li><b>Pick the best</b> <kbd>1</kbd>–<kbd>4</kbd>: the one you'd most want the small model to copy.</li>
-      <li><b>None is good</b>: the photo is fine, but no candidate is good enough. It gets another chance with the next recipe. <b>When in doubt, use this</b>: there are thousands of photos, and a wrong pair teaches the wrong thing. Say why, so the next recipe knows what to fix: <kbd>E</kbd> equals the photo (not pixel art), <kbd>Q</kbd> not them (not the same person), <kbd>W</kbd> what the heck? (anything else). They sit right above <kbd>1</kbd>–<kbd>4</kbd>.</li>
+      <li><b>None is good</b>: the photo is fine, but no candidate is good enough. It gets another chance with the next recipe. <b>When in doubt, use this</b>: there are thousands of photos, and a wrong pair teaches the wrong thing. Say why, so the next recipe knows what to fix: <kbd>Q</kbd> not them (not the same person), <kbd>W</kbd> other flaw (invented props, mush, broken eyes, anything else), <kbd>E</kbd> equals the photo (not pixel art). They sit right above <kbd>1</kbd>–<kbd>4</kbd>.</li>
       <li><b>Remove photo</b> <kbd>R</kbd>: the photo itself shouldn't be in the dataset, for any reason you judge (blurry, face cut off, several faces, side view, very dark, not a real photo…). It's dropped for every recipe and never generated again.</li>
     </ul>
 
@@ -138,7 +138,7 @@
     <h3>Keys</h3>
     <table class="keys">
       <tr><td><kbd>1</kbd>–<kbd>4</kbd></td><td>pick that one, and move on</td></tr>
-      <tr><td><kbd>E</kbd> <kbd>Q</kbd> <kbd>W</kbd></td><td>none is good: equals the photo / not them / what the heck?</td></tr>
+      <tr><td><kbd>Q</kbd> <kbd>W</kbd> <kbd>E</kbd></td><td>none is good: not them / other flaw / equals the photo</td></tr>
       <tr><td><kbd>R</kbd></td><td>remove the photo</td></tr>
       <tr><td></td><td>Each decision is final: the page moves on and doesn't go back. Trust your first read.</td></tr>
       <tr><td><kbd>?</kbd></td><td>this guide</td></tr>
@@ -219,7 +219,7 @@ function finished() {
   const why = (r) => n(i => !i.excluded && i.decision?.verdict === "reject" && (i.decision.reason ?? null) === r);
   const pct = picked + none ? Math.round(100 * picked / (picked + none)) : 0;
   $("done").innerHTML = `<b>All ${all.length} decided. You're done with ${data.recipe} on ${data.set}.</b>
-    <div>${picked} picked, ${none} none good (${why("style")} equals the photo, ${why("likeness")} not them, ${why(null)} what the heck),
+    <div>${picked} picked, ${none} none good (${why("likeness")} not them, ${why(null)} other flaw, ${why("style")} equals the photo),
     ${n(i => i.excluded)} removed: <b>${pct}%</b> accepted. You can close this tab.</div>
 `;
   $("done").classList.add("show");
