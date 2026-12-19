@@ -112,3 +112,55 @@ def run(sources: list[str]) -> None:
         meta.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows))
         print(f"{source}: labeled {len(ps)} photos")
     store.save_photos(photos)
+
+
+# ---------------------------------------------------------------- facial hair
+# Zero-shot CLIP on the men's face crops. Its 4-way guess is unreliable (most clean-shaven men come
+# out "stubble"), but a confident beard or mustache is right; everything else is drawn clean-shaven,
+# which also stops a shadow of stubble turning into a full mustache (round6, 2026-12-18).
+FACIAL_HAIR = {
+    "none": "a close-up photo of a clean-shaven man with a smooth bare chin and no mustache",
+    "stubble": "a close-up photo of a man with light stubble, a faint five o'clock shadow",
+    "mustache": "a close-up photo of a man with a mustache and a shaved chin",
+    "beard": "a close-up photo of a man with a full beard",
+}
+FACIAL_HAIR_MIN = 0.75
+FACIAL_HAIR_BY = "clip-l14 zero-shot v1"
+
+
+def facial_hair(sources: list[str]) -> None:
+    """attrs facial_hair = beard | mustache | none, for the men of these sources."""
+    from transformers import CLIPModel, CLIPProcessor
+
+    photos = store.load_photos()
+    men = [p for p in photos.values() if p.source in sources and p.face and p.attrs.get("gender") == "male"]
+    dev = _device()
+    model = CLIPModel.from_pretrained(MODEL).to(dev).eval()
+    proc = CLIPProcessor.from_pretrained(MODEL)
+    with torch.no_grad():
+        t = proc.tokenizer(list(FACIAL_HAIR.values()), padding=True, return_tensors="pt").to(dev)
+        te = torch.nn.functional.normalize(model.text_projection(model.text_model(**t).pooler_output), dim=-1)
+        keys = list(FACIAL_HAIR)
+        for i in range(0, len(men), 64):
+            batch = men[i : i + 64]
+            ims = [crop_face(cv2.imread(p.src), p.face_square, 224, 1.5) for p in batch]  # RGB
+            x = proc(images=ims, return_tensors="pt")["pixel_values"].to(dev)
+            ie = torch.nn.functional.normalize(model.visual_projection(model.vision_model(pixel_values=x).pooler_output), dim=-1)
+            probs = (100 * ie @ te.T).softmax(-1).float().cpu().numpy()
+            for p, pr in zip(batch, probs):
+                k = keys[pr.argmax()]
+                p.attrs["facial_hair"] = k if k in ("beard", "mustache") and pr.max() >= FACIAL_HAIR_MIN else "none"
+                p.attrs["facial_hair_by"] = FACIAL_HAIR_BY
+    # Also in each source's meta.jsonl, so a later ingest keeps them.
+    by_file = {(p.source, p.src.rsplit("/", 1)[-1]): p.attrs for p in men}
+    for source in sources:
+        meta = store.SOURCES / source / "meta.jsonl"
+        rows = [json.loads(l) for l in meta.read_text().splitlines() if l.strip()]
+        for r in rows:
+            if (source, r["file"]) in by_file:
+                r["attrs"] = by_file[(source, r["file"])]
+        meta.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows))
+    store.save_photos(photos)
+    from collections import Counter
+
+    print(f"facial hair for {len(men)} men:", dict(Counter(p.attrs["facial_hair"] for p in men)))

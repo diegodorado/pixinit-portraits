@@ -30,7 +30,7 @@ from . import recipe as rc
 from . import store
 from .faces import best_face, crop_face, detect_faces, yaw
 from . import manifest
-from .prompt import who
+from .prompt import neg_extra, who
 from .quality import PORTRAIT, SKIP_AGES, is_portrait, measure, needs_measure
 from .post import quantize
 
@@ -307,7 +307,7 @@ def cmd_run(args) -> None:
                     crop = np.array(Image.open(crop_png).convert("RGB"))
                     ref = np.array(Image.open(ref_png).convert("RGB"))
                 t0 = time.perf_counter()
-                out = teacher.generate(crop, ref, seed, who(p.attrs))
+                out = teacher.generate(crop, ref, seed, who(p.attrs, r.teacher.labels), neg_extra(p.attrs, r.teacher.labels))
                 dt = time.perf_counter() - t0
                 t_gen += dt
                 out.save(gen_png)
@@ -514,7 +514,9 @@ def main() -> None:
 
     s = sub.add_parser("label", help="age and gender for sources without usable labels (CLIP, see ds/labels.py)")
     s.add_argument("--source", nargs="+", default=["ffhq"])
-    s.set_defaults(fn=lambda a: __import__("ds.labels", fromlist=["run"]).run(a.source))
+    s.add_argument("--facial-hair", action="store_true", help="instead: beard / mustache / none for the men")
+    s.set_defaults(fn=lambda a: (lambda L: L.facial_hair(a.source) if a.facial_hair else L.run(a.source))(
+        __import__("ds.labels", fromlist=["run"])))
 
     s = sub.add_parser("manifest", help="rewrite manifest.jsonl and CREDITS.md from the registry")
     s.set_defaults(fn=cmd_manifest)

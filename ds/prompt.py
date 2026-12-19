@@ -20,10 +20,29 @@ _AGE = {
 }
 
 
-def who(attrs: dict) -> str:
+def _hair(attrs: dict, labels: str) -> str | None:
+    """The man's facial hair, if the recipe's labels include it ("+facial-hair")."""
+    if "facial-hair" not in labels or (attrs.get("gender") or "").lower() != "male":
+        return None
+    return attrs.get("facial_hair", "none")
+
+
+def who(attrs: dict, labels: str = "") -> str:
     words = _AGE.get(attrs.get("age", ""))
     g = (attrs.get("gender") or "").lower()
     if words is None:
-        return {"male": "a man", "female": "a woman"}.get(g, "a person")
-    w = words[1] if g == "male" else words[2] if g == "female" else words[0]
-    return ("an " if w[0] in "aeiou" else "a ") + w
+        w = {"male": "man", "female": "woman"}.get(g, "person")
+    else:
+        w = words[1] if g == "male" else words[2] if g == "female" else words[0]
+    hair = _hair(attrs, labels)
+    if hair == "none":
+        w = "clean-shaven " + w
+    s = ("an " if w[0] in "aeiou" else "a ") + w
+    if hair in ("beard", "mustache"):
+        s += f" with a {hair}"
+    return s
+
+
+def neg_extra(attrs: dict, labels: str = "") -> str:
+    """Per-photo negative prompt: a clean-shaven man gets no drawn-on mustache or beard."""
+    return "mustache, beard, stubble" if _hair(attrs, labels) == "none" else ""
