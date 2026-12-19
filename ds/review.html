@@ -85,14 +85,17 @@
   .guide li { margin: 4px 0; }
   dialog .foot { display: flex; justify-content: flex-end; padding: 12px 26px; border-top: 1px solid var(--line); }
   .keys td { padding: 2px 12px 2px 0; }
+  html[lang=en] .es, html[lang=es] .en { display: none !important; }
+  #langBtn b { color: var(--pick); }
 </style>
 </head>
 <body>
 <header>
-  <h1>Review pairs</h1>
+  <h1><span class="en">Review pairs</span><span class="es">Revisar pares</span></h1>
   <span class="muted" id="meta"></span>
   <div class="progress"><div class="bar"><div id="bar"></div></div><span id="count" class="muted"></span></div>
-  <button id="helpBtn" title="Reviewer guide (?)">Guide <kbd>?</kbd></button>
+  <button id="langBtn" title="English / Español"><span class="en"><b>EN</b> · ES</span><span class="es">EN · <b>ES</b></span></button>
+  <button id="helpBtn" title="Reviewer guide (?)" data-es-title="Guía (?)"><span class="en">Guide</span><span class="es">Guía</span> <kbd>?</kbd></button>
 </header>
 
 <main>
@@ -100,31 +103,31 @@
   <div class="recheck" id="recheck"></div>
   <div class="stage">
     <div class="photo">
-      <img id="photo" alt="The photo, as the teacher saw it">
+      <img id="photo" alt="">
       <div class="cap"><span id="pos"></span><span id="src"></span></div>
       <div class="status" id="status"></div>
     </div>
     <div>
       <div class="cands" id="cands"></div>
       <div class="actions">
-        <span>Pick the best: <kbd>1</kbd>–<kbd id="maxKey">4</kbd> or click it</span>
-        <span>None is good:</span>
-        <button class="btn-reject" id="likeBtn" title="Not the same person: age, face, skin, hair changed">Not them <kbd>Q</kbd></button>
-        <button class="btn-reject" id="rejectBtn" title="Any other flaw: invented props or text, mush, broken eyes, cut off...">Other flaw <kbd>W</kbd></button>
-        <button class="btn-reject" id="styleBtn" title="Not pixel art: a copy of the photo, smooth shading, no outline">Equals the photo <kbd>E</kbd></button>
-        <button class="btn-remove" id="removeBtn" title="Drop this photo from the dataset, for every recipe. It won't be generated again.">Remove photo <kbd>R</kbd></button>
-        <button class="btn-remove" id="lightBtn" title="Drop this photo from the dataset: the lighting ruins it (backlit, blown out, too dark).">Bad lighting <kbd>T</kbd></button>
-        <span class="muted">One decision per photo, final: no going back</span>
+        <span><span class="en">Pick the best:</span><span class="es">Elegir el mejor:</span> <kbd>1</kbd>–<kbd id="maxKey">4</kbd></span>
+        <span><span class="en">None is good:</span><span class="es">Ninguno sirve:</span></span>
+        <button class="btn-reject" id="likeBtn" title="Not the same person: age, face, skin, hair changed" data-es-title="No es la misma persona: cambió la edad, la cara, la piel o el pelo"><span class="en">Not them</span><span class="es">No es la persona</span> <kbd>Q</kbd></button>
+        <button class="btn-reject" id="rejectBtn" title="Any other flaw: invented props or text, mush, broken eyes, cut off..." data-es-title="Cualquier otro defecto: objetos o texto inventados, borroneado, ojos rotos, cortado..."><span class="en">Other flaw</span><span class="es">Otro defecto</span> <kbd>W</kbd></button>
+        <button class="btn-reject" id="styleBtn" title="Not pixel art: a copy of the photo, smooth shading, no outline" data-es-title="No es pixel art: una copia de la foto, sombreado suave, sin contorno"><span class="en">Equals the photo</span><span class="es">Es igual a la foto</span> <kbd>E</kbd></button>
+        <button class="btn-remove" id="removeBtn" title="Drop this photo from the dataset, for every recipe. It won't be generated again." data-es-title="Quitar esta foto del dataset, para todas las recetas. No se vuelve a generar."><span class="en">Remove photo</span><span class="es">Quitar foto</span> <kbd>R</kbd></button>
+        <button class="btn-remove" id="lightBtn" title="Drop this photo from the dataset: the lighting ruins it (backlit, blown out, too dark)." data-es-title="Quitar esta foto: la luz la arruina (contraluz, quemada, muy oscura)."><span class="en">Bad lighting</span><span class="es">Mala luz</span> <kbd>T</kbd></button>
+        <span class="muted"><span class="en">One decision per photo, final: no going back</span><span class="es">Una decisión por foto, definitiva: no se vuelve atrás</span></span>
       </div>
       <div class="checklist">
-        <div><b>Judge the drawing (top)</b><span class="muted">The sprite below is today's shrink; that step will improve</span></div>
-        <div><b>1 · Real pixel art</b><span class="muted">Flat color, clear outline, readable eyes. Not a pixelated photo copy</span></div>
-        <div><b>2 · Same person</b><span class="muted">Recognizable: age, skin, hair, beard, glasses kept</span></div>
-        <div><b>3 · Roughly in place</b><span class="muted">Same framing and pose. Shapes may be simplified, not traced</span></div>
-        <div><b>4 · Nothing invented</b><span class="muted">No added props or text; nothing defining dropped</span></div>
-        <div><b>5 · Consistent</b><span class="muted">Looks like your recent picks</span></div>
+        <div><b><span class="en">Judge the drawing (top)</span><span class="es">Juzgar el dibujo (arriba)</span></b><span class="muted"><span class="en">The sprite below is today's shrink; that step will improve</span><span class="es">El sprite de abajo es la reducción actual; ese paso va a mejorar</span></span></div>
+        <div><b><span class="en">1 · Real pixel art</span><span class="es">1 · Pixel art de verdad</span></b><span class="muted"><span class="en">Flat color, clear outline, readable eyes. Not a pixelated photo copy</span><span class="es">Color plano, contorno claro, ojos legibles. No una foto pixelada</span></span></div>
+        <div><b><span class="en">2 · Same person</span><span class="es">2 · La misma persona</span></b><span class="muted"><span class="en">Recognizable: age, skin, hair, beard, glasses kept</span><span class="es">Reconocible: se mantienen edad, piel, pelo, barba, anteojos</span></span></div>
+        <div><b><span class="en">3 · Roughly in place</span><span class="es">3 · Más o menos en su lugar</span></b><span class="muted"><span class="en">Same framing and pose. Shapes may be simplified, not traced</span><span class="es">Mismo encuadre y pose. Las formas pueden simplificarse, no es un calco</span></span></div>
+        <div><b><span class="en">4 · Nothing invented</span><span class="es">4 · Nada inventado</span></b><span class="muted"><span class="en">No added props or text; nothing defining dropped</span><span class="es">Sin objetos ni texto agregados; no falta nada característico</span></span></div>
+        <div><b><span class="en">5 · Consistent</span><span class="es">5 · Coherente</span></b><span class="muted"><span class="en">Looks like your recent picks</span><span class="es">Se parece a las elecciones recientes</span></span></div>
       </div>
-      <div class="recent"><span class="muted">Your recent picks. Keep them looking like one set.</span><div class="imgs" id="recent"></div></div>
+      <div class="recent"><span class="muted"><span class="en">Your recent picks. Keep them looking like one set.</span><span class="es">Elecciones recientes. Que parezcan un mismo conjunto.</span></span><div class="imgs" id="recent"></div></div>
     </div>
   </div>
 </main>
@@ -132,7 +135,7 @@
 <div class="toast" id="toast"></div>
 
 <dialog id="guide">
-  <div class="guide">
+  <div class="guide en">
     <h2>What you're choosing, and why it matters</h2>
     <p>Each photo was turned into pixel art several times by a large model (the <em>teacher</em>). Your picks become training pairs, <b>photo → pixel art</b>, for a small model that will do the same in the browser in under a second. The small model copies the teacher's <em>average</em> behavior, so every pair you accept is a lesson. It can only be as good as what you let through.</p>
 
@@ -140,17 +143,15 @@
     <ul>
       <li><b>Pick the best</b> <kbd>1</kbd>–<kbd>4</kbd>: the one you'd most want the small model to copy.</li>
       <li><b>None is good</b>: the photo is fine, but no candidate is good enough. It gets another chance with the next recipe. <b>When in doubt, use this</b>: there are thousands of photos, and a wrong pair teaches the wrong thing. Say why, so the next recipe knows what to fix: <kbd>Q</kbd> not them (not the same person), <kbd>W</kbd> other flaw (invented props, mush, broken eyes, anything else), <kbd>E</kbd> equals the photo (not pixel art). They sit right above <kbd>1</kbd>–<kbd>4</kbd>.</li>
-      <li><b>Remove photo</b> <kbd>R</kbd>: the photo itself shouldn't be in the dataset, for any reason you judge (blurry, face cut off, several faces, side view, very dark, not a real photo…). It's dropped for every recipe and never generated again.</li>
+      <li><b>Remove photo</b> <kbd>R</kbd>: the photo itself shouldn't be in the dataset, for any reason you judge (blurry, face cut off, several faces, a hand on the face, side view, not a real photo…). It's dropped for every recipe and never generated again.</li>
       <li><b>Bad lighting</b> <kbd>T</kbd>: remove the photo because of its light (backlit, blown out, too dark, strong colored light). Same as Remove, with the reason kept.</li>
     </ul>
-    <p>Decisions are final while you go. After the last photo you get one <b>last chance</b>: every
-    rejected and removed photo on one page. <kbd>1</kbd>–<kbd>4</kbd> picks a drawing for the highlighted
-    row, <kbd>↑</kbd> <kbd>↓</kbd> move, and <kbd>Enter</kbd> finishes the review.</p>
+    <p>Decisions are final while you go. After the last photo you get one <b>last chance</b>: every rejected and removed photo on one page. <kbd>1</kbd>–<kbd>4</kbd> picks a drawing for the highlighted row, <kbd>↑</kbd> <kbd>↓</kbd> move, and <kbd>Enter</kbd> finishes the review.</p>
 
     <h3>What makes a good pick, in order</h3>
     <ol>
       <li><b>Real pixel art.</b> Flat color, a clear dark outline, readable eyes and mouth, shapes an artist would place pixel by pixel. A photo that only looks pixelated (smooth shading, photographic texture, every wrinkle copied) is out, however good the likeness.</li>
-      <li><b>Same person.</b> Someone who knows them would recognize them: age, gender, skin tone, hair, facial hair and glasses carry over. A younger, prettier or different face is out, however nice it looks.</li>
+      <li><b>Same person, and cute.</b> Someone who knows them would recognize them: age, gender, skin tone, hair, facial hair and glasses carry over. Between a cute drawing that's slightly off and an exact but unflattering one, take the cute one.</li>
       <li><b>Roughly in place.</b> Same framing, pose and head size as the photo. Pixel art simplifies: an eye drawn bigger, a jaw made rounder, hair as a few clean shapes are all fine. It isn't a tracing.</li>
       <li><b>Nothing invented, nothing defining lost.</b> No added hats, goggles, text or props. No dropped glasses, beard or headscarf.</li>
       <li><b>Consistent.</b> Between two good ones, take the one most like your recent picks. One steady style teaches better than a mix.</li>
@@ -158,9 +159,9 @@
     <h3>The two images on each card</h3>
     <ul>
       <li><b>Top: the drawing.</b> What the teacher drew. <b>Judge this</b>: your pick chooses the drawing.</li>
-      <li><b>Bottom: the 128 px sprite.</b> The drawing shrunk and reduced to 8 colors, the way it's done <em>today</em>. That step is temporary and will improve. Use the sprite to spot details too small to survive at 128 px (tiny eyes, fine texture). But don't reject a candidate for a flaw that only appears in the sprite, like odd color patches or pink lips that are fine in the drawing.</li>
+      <li><b>Bottom: the 128 px sprite.</b> The drawing shrunk and reduced to 8 colors, the way it's done <em>today</em>. That step is temporary and will improve. Use the sprite to spot details too small to survive at 128 px (tiny eyes, fine texture). But don't reject a candidate for a flaw that only appears in the sprite.</li>
     </ul>
-    <p class="muted">Don't try to imagine the knitted result: the knitting app does its own color work and dithering later. Don't judge the background (it'll be flattened) or exact colors (the yarns are chosen later). But a skin tone that shifted, or a tint, in the drawing does count.</p>
+    <p class="muted">Don't try to imagine the knitted result: the knitting app does its own color work later. Don't judge the background (it's flat gray) or exact colors (the yarns are chosen later). But a skin tone that shifted, or a tint, in the drawing does count.</p>
 
     <h3>Keys</h3>
     <table class="keys">
@@ -172,7 +173,45 @@
       <tr><td><kbd>?</kbd></td><td>this guide</td></tr>
     </table>
   </div>
-  <div class="foot"><button id="closeGuide">Got it <kbd>Esc</kbd></button></div>
+  <div class="guide es">
+    <h2>Qué se elige, y por qué importa</h2>
+    <p>Un modelo grande (el <em>maestro</em>) convirtió cada foto en pixel art varias veces. Cada elección se vuelve un par de entrenamiento, <b>foto → pixel art</b>, para un modelo chico que va a hacer lo mismo en el navegador en menos de un segundo. El modelo chico copia el comportamiento <em>promedio</em> del maestro, así que cada par aceptado es una lección. Solo puede ser tan bueno como lo que se deja pasar.</p>
+
+    <h3>Una decisión por foto</h3>
+    <ul>
+      <li><b>Elegir el mejor</b> <kbd>1</kbd>–<kbd>4</kbd>: el que más convendría que copie el modelo chico.</li>
+      <li><b>Ninguno sirve</b>: la foto está bien, pero ningún dibujo alcanza. Tiene otra oportunidad con la próxima receta. <b>Ante la duda, usar esto</b>: hay miles de fotos, y un par malo enseña algo malo. Indicar por qué, así la próxima receta sabe qué arreglar: <kbd>Q</kbd> no es la persona, <kbd>W</kbd> otro defecto (objetos inventados, borroneado, ojos rotos, cualquier otra cosa), <kbd>E</kbd> es igual a la foto (no es pixel art). Están justo arriba de <kbd>1</kbd>–<kbd>4</kbd>.</li>
+      <li><b>Quitar foto</b> <kbd>R</kbd>: la foto misma no debería estar en el dataset, por cualquier motivo (borrosa, cara cortada, varias caras, una mano en la cara, de perfil, no es una foto real…). Se descarta para todas las recetas y no se vuelve a generar.</li>
+      <li><b>Mala luz</b> <kbd>T</kbd>: quitar la foto por su luz (contraluz, quemada, muy oscura, luz de color fuerte). Igual que Quitar, guardando el motivo.</li>
+    </ul>
+    <p>Las decisiones son definitivas sobre la marcha. Después de la última foto hay una <b>última oportunidad</b>: todas las fotos rechazadas y quitadas en una página. <kbd>1</kbd>–<kbd>4</kbd> elige un dibujo para la fila marcada, <kbd>↑</kbd> <kbd>↓</kbd> mueven, y <kbd>Enter</kbd> termina la revisión.</p>
+
+    <h3>Qué hace buena una elección, en orden</h3>
+    <ol>
+      <li><b>Pixel art de verdad.</b> Color plano, contorno oscuro claro, ojos y boca legibles, formas que un artista pondría píxel por píxel. Una foto que solo parece pixelada (sombreado suave, textura fotográfica, cada arruga copiada) queda afuera, aunque se parezca mucho.</li>
+      <li><b>La misma persona, y simpática.</b> Alguien que la conoce la reconocería: se mantienen edad, género, tono de piel, pelo, barba y anteojos. Entre un dibujo lindo que no es exacto y uno exacto pero feo, elegir el lindo.</li>
+      <li><b>Más o menos en su lugar.</b> Mismo encuadre, pose y tamaño de cabeza que la foto. El pixel art simplifica: un ojo más grande, una mandíbula más redonda, el pelo en pocas formas limpias, todo eso está bien. No es un calco.</li>
+      <li><b>Nada inventado, nada característico perdido.</b> Sin sombreros, antiparras, texto u objetos agregados. Sin perder anteojos, barba o pañuelo.</li>
+      <li><b>Coherente.</b> Entre dos buenos, el que más se parece a las elecciones recientes. Un estilo parejo enseña mejor que una mezcla.</li>
+    </ol>
+    <h3>Las dos imágenes de cada tarjeta</h3>
+    <ul>
+      <li><b>Arriba: el dibujo.</b> Lo que dibujó el maestro. <b>Juzgar esto</b>: la elección es el dibujo.</li>
+      <li><b>Abajo: el sprite de 128 px.</b> El dibujo achicado y reducido a 8 colores, como se hace <em>hoy</em>. Ese paso es provisorio y va a mejorar. Sirve para ver detalles demasiado chicos para sobrevivir a 128 px (ojos diminutos, textura fina). Pero no rechazar un dibujo por un defecto que solo aparece en el sprite.</li>
+    </ul>
+    <p class="muted">No hace falta imaginar el tejido: la app de tejido hace su propio trabajo de color después. No juzgar el fondo (es gris liso) ni los colores exactos (los hilos se eligen después). Pero un tono de piel cambiado, o un tinte, en el dibujo sí cuenta.</p>
+
+    <h3>Teclas</h3>
+    <table class="keys">
+      <tr><td><kbd>1</kbd>–<kbd>4</kbd></td><td>elegir ese, y seguir</td></tr>
+      <tr><td><kbd>Q</kbd> <kbd>W</kbd> <kbd>E</kbd></td><td>ninguno sirve: no es la persona / otro defecto / es igual a la foto</td></tr>
+      <tr><td><kbd>R</kbd></td><td>quitar la foto</td></tr>
+      <tr><td><kbd>T</kbd></td><td>quitar la foto: mala luz</td></tr>
+      <tr><td></td><td>Cada decisión es definitiva: la página avanza y no vuelve. Confiar en la primera impresión.</td></tr>
+      <tr><td><kbd>?</kbd></td><td>esta guía</td></tr>
+    </table>
+  </div>
+  <div class="foot"><button id="closeGuide"><span class="en">Got it</span><span class="es">Entendido</span> <kbd>Esc</kbd></button></div>
 </dialog>
 
 <script>
@@ -183,26 +222,44 @@ const recent = [];
 function toast(msg) { const t = $("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("show"), 1200); }
 const img = (kind, pid, seed) => `/img/${kind}/${pid}` + (seed === undefined ? "" : `/${seed}`);
 const items = () => data.items;
-const REASON = { style: "equals the photo", likeness: "not them", lighting: "bad lighting" };
+// Language: English or Spanish, kept between visits. Static text has both (.en / .es spans);
+// text written here goes through t(english, spanish).
+const t = (en, es) => document.documentElement.lang === "es" ? es : en;
+const REASONS = { style: ["equals the photo", "es igual a la foto"], likeness: ["not them", "no es la persona"],
+  lighting: ["bad lighting", "mala luz"] };
+const reasonText = (r) => t(...REASONS[r]);
+function setLang(lang) {
+  document.documentElement.lang = lang;
+  localStorage.setItem("lang", lang);
+  document.querySelectorAll("[data-es-title]").forEach(el => {
+    el.dataset.enTitle ??= el.title;
+    el.title = lang === "es" ? el.dataset.esTitle : el.dataset.enTitle;
+  });
+  if (!data) return;
+  if (phase === "review") render();
+  else if (phase === "recheck") drawRecheck();
+  else finished();
+  counts();
+}
 const isOpen = (it) => !it.decision && !it.excluded && it.seeds.length;
 
 function counts() {
   const all = items().filter(i => i.seeds.length), done = all.filter(i => i.decision || i.excluded);
   $("bar").style.width = (all.length ? 100 * done.length / all.length : 0) + "%";
-  $("count").textContent = `${done.length} / ${all.length} decided`;
+  $("count").textContent = `${done.length} / ${all.length} ` + t("decided", "decididas");
 }
 
 function render() {
   const it = items()[idx], d = it.decision, st = $("status");
-  $("meta").textContent = `${data.recipe} on ${data.set}`;
+  $("meta").textContent = `${data.recipe} ` + t("on", "en") + ` ${data.set}`;
   $("photo").src = img("crop", it.photo);
-  $("pos").textContent = `${idx + 1} of ${items().length}`;
+  $("pos").textContent = `${idx + 1} ` + t("of", "de") + ` ${items().length}`;
   $("src").textContent = `${it.source} · ${it.photo.slice(0, 8)}`;
   st.className = "status";
-  if (it.excluded) { st.textContent = "Removed from the dataset"; st.classList.add("remove"); }
-  else if (d && d.verdict === "pick") { st.textContent = `Picked ${it.seeds.indexOf(d.seed) + 1}`; st.classList.add("pick"); }
-  else if (d && d.verdict === "reject") { st.textContent = "None is good" + (d.reason ? `: ${REASON[d.reason]}` : ""); st.classList.add("reject"); }
-  else st.textContent = it.seeds.length ? "Undecided" : "Not generated yet";
+  if (it.excluded) { st.textContent = t("Removed from the dataset", "Quitada del dataset"); st.classList.add("remove"); }
+  else if (d && d.verdict === "pick") { st.textContent = t("Picked ", "Elegido ") + (it.seeds.indexOf(d.seed) + 1); st.classList.add("pick"); }
+  else if (d && d.verdict === "reject") { st.textContent = t("None is good", "Ninguno sirve") + (d.reason ? `: ${reasonText(d.reason)}` : ""); st.classList.add("reject"); }
+  else st.textContent = it.seeds.length ? t("Undecided", "Sin decidir") : t("Not generated yet", "Todavía sin generar");
   $("maxKey").textContent = Math.max(1, it.seeds.length);
 
   const c = $("cands"); c.innerHTML = "";
@@ -212,9 +269,9 @@ function render() {
     card.className = "cand" + (chosen ? " chosen" : "");
     card.innerHTML = `<div class="key">${n + 1}</div>
       <img src="${img("drawing", it.photo, seed)}" alt="drawing ${n + 1}" style="image-rendering:auto">
-      <div class="lbl"><span>drawing</span><span>seed ${seed}</span></div>
+      <div class="lbl"><span>${t("drawing", "dibujo")}</span><span>seed ${seed}</span></div>
       <img class="sprite" src="${img("sprite", it.photo, seed)}" alt="sprite ${n + 1}">
-      <div class="lbl"><span>128 px sprite, today</span></div>`;
+      <div class="lbl"><span>${t("128 px sprite, today", "sprite de 128 px, actual")}</span></div>`;
     card.onclick = () => decide("pick", seed);
     c.appendChild(card);
   });
@@ -249,19 +306,19 @@ function recheck() {
   drawRecheck();
 }
 function rowLabel(it) {
-  if (it.changed) return `Picked ${it.seeds.indexOf(it.decision.seed) + 1}<span>was: ${it.was}</span>`;
+  if (it.changed) return t("Picked ", "Elegido ") + (it.seeds.indexOf(it.decision.seed) + 1) + `<span>${t("was", "antes")}: ${t(...it.was)}</span>`;
   const d = it.decision || {};
-  return (it.excluded ? (d.reason ? REASON[d.reason] : "Removed") : (d.reason ? REASON[d.reason] : "other flaw")) + `<span>${it.photo.slice(0, 8)}</span>`;
+  return (d.reason ? reasonText(d.reason) : it.excluded ? t("Removed", "Quitada") : t("other flaw", "otro defecto")) + `<span>${it.photo.slice(0, 8)}</span>`;
 }
 function drawRecheck() {
-  const head = `<div class="head"><b>Last chance: ${rows.length} rejection${rows.length === 1 ? "" : "s"}.</b>
-    <span class="muted"><kbd>1</kbd>–<kbd>4</kbd> pick a drawing · <kbd>↑</kbd> <kbd>↓</kbd> move · <kbd>Enter</kbd> finish the review</span></div>`;
+  const head = `<div class="head"><b>${t("Last chance", "Última oportunidad")}: ${rows.length} ${rows.length === 1 ? t("rejection", "rechazada") : t("rejections", "rechazadas")}.</b>
+    <span class="muted"><kbd>1</kbd>–<kbd>4</kbd> ${t("pick a drawing", "elegir un dibujo")} · <kbd>↑</kbd> <kbd>↓</kbd> ${t("move", "mover")} · <kbd>Enter</kbd> ${t("finish the review", "terminar la revisión")}</span></div>`;
   const body = rows.map((it, r) => {
-    const figs = [`<figure><img src="${img("crop", it.photo)}" loading="lazy"><figcaption>input</figcaption></figure>`]
+    const figs = [`<figure><img src="${img("crop", it.photo)}" loading="lazy"><figcaption>${t("input", "entrada")}</figcaption></figure>`]
       .concat(it.seeds.map((s, n) => `<figure><div class="key">${n + 1}</div><img class="${it.changed && it.decision.seed === s ? "chosen" : ""}" src="${img("drawing", it.photo, s)}" loading="lazy"></figure>`));
     return `<div class="row${r === cur ? " cur" : ""}${it.changed ? " changed" : ""}" data-r="${r}"><div class="what">${rowLabel(it)}</div>${figs.join("")}</div>`;
   }).join("");
-  $("recheck").innerHTML = head + (rows.length ? body : `<p>Nothing was rejected. Press <kbd>Enter</kbd> to finish.</p>`);
+  $("recheck").innerHTML = head + (rows.length ? body : `<p>${t("Nothing was rejected. Press <kbd>Enter</kbd> to finish.", "No hay rechazadas. <kbd>Enter</kbd> para terminar.")}</p>`);
   $("recheck").querySelectorAll(".row").forEach(el => el.onclick = () => { cur = +el.dataset.r; drawRecheck(); });
   $("recheck").querySelector(".row.cur")?.scrollIntoView({ block: "nearest" });
 }
@@ -270,12 +327,12 @@ async function repick(n) {
   if (!it || it.seeds[n] === undefined || busy) return;
   busy = true;
   try {
-    const was = it.changed ? it.was : (it.excluded ? "removed" : "none good");
+    const was = it.changed ? it.was : (it.excluded ? ["removed", "quitada"] : ["none good", "ninguno sirve"]);
     const res = await fetch("/api/decision", { method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ photo: it.photo, verdict: "pick", seed: it.seeds[n], reason: null }) });
-    if (!res.ok) { toast("Not saved: " + (await res.json()).error); return; }
+    if (!res.ok) { toast(t("Not saved: ", "No se guardó: ") + (await res.json()).error); return; }
     Object.assign(it, { decision: { verdict: "pick", seed: it.seeds[n], reason: null }, excluded: false, changed: true, was });
-    toast(`Picked ${n + 1}`);
+    toast(t("Picked ", "Elegido ") + (n + 1));
     cur = Math.min(cur + 1, rows.length - 1);
     drawRecheck();
   } finally { busy = false; }
@@ -285,7 +342,7 @@ async function finishReview() {
   busy = true;
   try {
     const res = await fetch("/api/finish", { method: "POST" });
-    if (!res.ok) { toast("Not finished: " + (await res.json()).error); return; }
+    if (!res.ok) { toast(t("Not finished: ", "No terminó: ") + (await res.json()).error); return; }
     phase = "done";
     document.body.classList.remove("rechecking");
     finished();
@@ -301,10 +358,14 @@ function finished() {
   const none = n(i => !i.excluded && i.decision?.verdict === "reject");
   const why = (r) => n(i => !i.excluded && i.decision?.verdict === "reject" && (i.decision.reason ?? null) === r);
   const pct = picked + none ? Math.round(100 * picked / (picked + none)) : 0;
-  $("done").innerHTML = `<b>All ${all.length} decided. You're done with ${data.recipe} on ${data.set}.</b>
+  const nl = n(i => i.excluded && i.decision?.reason === "lighting");
+  $("done").innerHTML = t(`<b>All ${all.length} decided. You're done with ${data.recipe} on ${data.set}.</b>
     <div>${picked} picked, ${none} none good (${why("likeness")} not them, ${why(null)} other flaw, ${why("style")} equals the photo),
-    ${n(i => i.excluded)} removed (${n(i => i.excluded && i.decision?.reason === "lighting")} bad lighting): <b>${pct}%</b> accepted. You can close this tab.</div>
-    ${summary(all)}`;
+    ${n(i => i.excluded)} removed (${nl} bad lighting): <b>${pct}%</b> accepted. You can close this tab.</div>`,
+    `<b>Las ${all.length} decididas. Terminaste ${data.recipe} en ${data.set}.</b>
+    <div>${picked} elegidas, ${none} sin ninguno bueno (${why("likeness")} no es la persona, ${why(null)} otro defecto, ${why("style")} igual a la foto),
+    ${n(i => i.excluded)} quitadas (${nl} por mala luz): <b>${pct}%</b> aceptadas. Ya se puede cerrar esta pestaña.</div>`)
+    + summary(all);
   document.body.classList.add("over");
   $("done").classList.add("show");
 }
@@ -314,8 +375,8 @@ function summary(all) {
   const fig = (src, cap, cls = "") => `<figure><img class="${cls}" src="${src}" loading="lazy"><figcaption>${cap}</figcaption></figure>`;
   const what = (t, sub) => `<div class="what">${t}<span>${sub}</span></div>`;
   const row = (it, label) => {
-    const d = it.decision || {}, figs = [fig(img("crop", it.photo), "input")];
-    if (it.excluded) figs.push(fig(img("photo", it.photo), "before cutout"));
+    const d = it.decision || {}, figs = [fig(img("crop", it.photo), t("input", "entrada"))];
+    if (it.excluded) figs.push(fig(img("photo", it.photo), t("before cutout", "antes del recorte")));
     it.seeds.forEach((s, n) => figs.push(fig(img("drawing", it.photo, s), `${n + 1}`)));
     return `<div class="row">${what(label, it.photo.slice(0, 8))}${figs.join("")}</div>`;
   };
@@ -324,9 +385,9 @@ function summary(all) {
   const rej = all.filter(i => !i.excluded && i.decision?.verdict === "reject");
   const picks = all.filter(i => !i.excluded && i.decision?.verdict === "pick");
   return `<div class="summary">
-    ${group("Removed photos", "remove", all.filter(i => i.excluded), i => i.decision?.reason ? REASON[i.decision.reason] : "Removed")}
-    ${group("None good", "reject", rej, i => i.decision.reason ? REASON[i.decision.reason] : "other flaw")}
-    ${picks.length ? `<h2 class="pick">Picked (${picks.length})</h2><div class="picks">` + picks.map(i =>
+    ${group(t("Removed photos", "Fotos quitadas"), "remove", all.filter(i => i.excluded), i => i.decision?.reason ? reasonText(i.decision.reason) : t("Removed", "Quitada"))}
+    ${group(t("None good", "Ninguno sirve"), "reject", rej, i => i.decision.reason ? reasonText(i.decision.reason) : t("other flaw", "otro defecto"))}
+    ${picks.length ? `<h2 class="pick">${t("Picked", "Elegidas")} (${picks.length})</h2><div class="picks">` + picks.map(i =>
       `<div class="pair" title="${i.photo.slice(0, 8)}"><img src="${img("crop", i.photo)}" loading="lazy"><img src="${img("drawing", i.photo, i.decision.seed)}" loading="lazy"></div>`).join("") + "</div>" : ""}
   </div>`;
 }
@@ -342,14 +403,14 @@ async function decide(verdict, seed, reason) {
 async function save(it, verdict, seed, reason) {
   const res = await fetch("/api/decision", { method: "POST", headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ photo: it.photo, verdict, seed: seed ?? null, reason: reason ?? null }) });
-  if (!res.ok) { toast("Not saved: " + (await res.json()).error); return; }
+  if (!res.ok) { toast(t("Not saved: ", "No se guardó: ") + (await res.json()).error); return; }
   it.decision = { verdict, seed: seed ?? null, reason: reason ?? null };
   it.excluded = verdict === "exclude";
   if (verdict === "pick") {
     recent.unshift(img("drawing", it.photo, seed)); recent.length = Math.min(recent.length, 12);
     $("recent").innerHTML = recent.map(s => `<img src="${s}">`).join("");
   }
-  toast({ pick: `Picked ${it.seeds.indexOf(seed) + 1}`, reject: "None is good" + (reason ? `: ${REASON[reason]}` : ""), exclude: "Photo removed" + (reason ? `: ${REASON[reason]}` : "") }[verdict]);
+  toast({ pick: t("Picked ", "Elegido ") + (it.seeds.indexOf(seed) + 1), reject: t("None is good", "Ninguno sirve") + (reason ? `: ${reasonText(reason)}` : ""), exclude: t("Photo removed", "Foto quitada") + (reason ? `: ${reasonText(reason)}` : "") }[verdict]);
   next();
 }
 
@@ -374,6 +435,7 @@ document.addEventListener("keydown", (e) => {
 });
 
 $("helpBtn").onclick = () => $("guide").showModal();
+$("langBtn").onclick = () => setLang(document.documentElement.lang === "es" ? "en" : "es");
 $("closeGuide").onclick = () => $("guide").close();
 $("rejectBtn").onclick = () => decide("reject");
 $("styleBtn").onclick = () => decide("reject", undefined, "style");
@@ -382,6 +444,7 @@ $("removeBtn").onclick = () => decide("exclude");
 $("lightBtn").onclick = () => decide("exclude", undefined, "lighting");
 
 (async () => {
+  setLang(new URLSearchParams(location.search).get("lang") || localStorage.getItem("lang") || "en");
   data = await (await fetch("/api/items")).json();
   const first = items().findIndex(isOpen);
   idx = first >= 0 ? first : 0;
