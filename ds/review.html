@@ -102,6 +102,7 @@
         <button class="btn-reject" id="rejectBtn" title="Any other flaw: invented props or text, mush, broken eyes, cut off...">Other flaw <kbd>W</kbd></button>
         <button class="btn-reject" id="styleBtn" title="Not pixel art: a copy of the photo, smooth shading, no outline">Equals the photo <kbd>E</kbd></button>
         <button class="btn-remove" id="removeBtn" title="Drop this photo from the dataset, for every recipe. It won't be generated again.">Remove photo <kbd>R</kbd></button>
+        <button class="btn-remove" id="lightBtn" title="Drop this photo from the dataset: the lighting ruins it (backlit, blown out, too dark).">Bad lighting <kbd>T</kbd></button>
         <span class="muted">One decision per photo, final: no going back</span>
       </div>
       <div class="checklist">
@@ -129,6 +130,7 @@
       <li><b>Pick the best</b> <kbd>1</kbd>–<kbd>4</kbd>: the one you'd most want the small model to copy.</li>
       <li><b>None is good</b>: the photo is fine, but no candidate is good enough. It gets another chance with the next recipe. <b>When in doubt, use this</b>: there are thousands of photos, and a wrong pair teaches the wrong thing. Say why, so the next recipe knows what to fix: <kbd>Q</kbd> not them (not the same person), <kbd>W</kbd> other flaw (invented props, mush, broken eyes, anything else), <kbd>E</kbd> equals the photo (not pixel art). They sit right above <kbd>1</kbd>–<kbd>4</kbd>.</li>
       <li><b>Remove photo</b> <kbd>R</kbd>: the photo itself shouldn't be in the dataset, for any reason you judge (blurry, face cut off, several faces, side view, very dark, not a real photo…). It's dropped for every recipe and never generated again.</li>
+      <li><b>Bad lighting</b> <kbd>T</kbd>: remove the photo because of its light (backlit, blown out, too dark, strong colored light). Same as Remove, with the reason kept.</li>
     </ul>
 
     <h3>What makes a good pick, in order</h3>
@@ -151,6 +153,7 @@
       <tr><td><kbd>1</kbd>–<kbd>4</kbd></td><td>pick that one, and move on</td></tr>
       <tr><td><kbd>Q</kbd> <kbd>W</kbd> <kbd>E</kbd></td><td>none is good: not them / other flaw / equals the photo</td></tr>
       <tr><td><kbd>R</kbd></td><td>remove the photo</td></tr>
+      <tr><td><kbd>T</kbd></td><td>remove the photo: bad lighting</td></tr>
       <tr><td></td><td>Each decision is final: the page moves on and doesn't go back. Trust your first read.</td></tr>
       <tr><td><kbd>?</kbd></td><td>this guide</td></tr>
     </table>
@@ -166,7 +169,7 @@ const recent = [];
 function toast(msg) { const t = $("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("show"), 1200); }
 const img = (kind, pid, seed) => `/img/${kind}/${pid}` + (seed === undefined ? "" : `/${seed}`);
 const items = () => data.items;
-const REASON = { style: "equals the photo", likeness: "not them" };
+const REASON = { style: "equals the photo", likeness: "not them", lighting: "bad lighting" };
 const isOpen = (it) => !it.decision && !it.excluded && it.seeds.length;
 
 function counts() {
@@ -231,7 +234,7 @@ function finished() {
   const pct = picked + none ? Math.round(100 * picked / (picked + none)) : 0;
   $("done").innerHTML = `<b>All ${all.length} decided. You're done with ${data.recipe} on ${data.set}.</b>
     <div>${picked} picked, ${none} none good (${why("likeness")} not them, ${why(null)} other flaw, ${why("style")} equals the photo),
-    ${n(i => i.excluded)} removed: <b>${pct}%</b> accepted. You can close this tab.</div>
+    ${n(i => i.excluded)} removed (${n(i => i.excluded && i.decision?.reason === "lighting")} bad lighting): <b>${pct}%</b> accepted. You can close this tab.</div>
     ${summary(all)}`;
   document.body.classList.add("over");
   $("done").classList.add("show");
@@ -252,7 +255,7 @@ function summary(all) {
   const rej = all.filter(i => !i.excluded && i.decision?.verdict === "reject");
   const picks = all.filter(i => !i.excluded && i.decision?.verdict === "pick");
   return `<div class="summary">
-    ${group("Removed photos", "remove", all.filter(i => i.excluded), () => "Removed")}
+    ${group("Removed photos", "remove", all.filter(i => i.excluded), i => i.decision?.reason ? REASON[i.decision.reason] : "Removed")}
     ${group("None good", "reject", rej, i => i.decision.reason ? REASON[i.decision.reason] : "other flaw")}
     ${picks.length ? `<h2 class="pick">Picked (${picks.length})</h2><div class="picks">` + picks.map(i =>
       `<div class="pair" title="${i.photo.slice(0, 8)}"><img src="${img("crop", i.photo)}" loading="lazy"><img src="${img("drawing", i.photo, i.decision.seed)}" loading="lazy"></div>`).join("") + "</div>" : ""}
@@ -277,7 +280,7 @@ async function save(it, verdict, seed, reason) {
     recent.unshift(img("drawing", it.photo, seed)); recent.length = Math.min(recent.length, 12);
     $("recent").innerHTML = recent.map(s => `<img src="${s}">`).join("");
   }
-  toast({ pick: `Picked ${it.seeds.indexOf(seed) + 1}`, reject: "None is good" + (reason ? `: ${REASON[reason]}` : ""), exclude: "Photo removed" }[verdict]);
+  toast({ pick: `Picked ${it.seeds.indexOf(seed) + 1}`, reject: "None is good" + (reason ? `: ${REASON[reason]}` : ""), exclude: "Photo removed" + (reason ? `: ${REASON[reason]}` : "") }[verdict]);
   next();
 }
 
@@ -289,6 +292,7 @@ document.addEventListener("keydown", (e) => {
   if (k === "e") return decide("reject", undefined, "style");
   if (k === "q") return decide("reject", undefined, "likeness");
   if (k === "r") return decide("exclude");
+  if (k === "t") return decide("exclude", undefined, "lighting");
   if (e.key === "?") return $("guide").showModal();
 });
 
@@ -298,6 +302,7 @@ $("rejectBtn").onclick = () => decide("reject");
 $("styleBtn").onclick = () => decide("reject", undefined, "style");
 $("likeBtn").onclick = () => decide("reject", undefined, "likeness");
 $("removeBtn").onclick = () => decide("exclude");
+$("lightBtn").onclick = () => decide("exclude", undefined, "lighting");
 
 (async () => {
   data = await (await fetch("/api/items")).json();

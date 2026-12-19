@@ -6,7 +6,8 @@ Verdicts, per photo and teacher key:
   pick     the best candidate (its seed)
   reject   none of the candidates is good enough, with an optional reason:
            style (not pixel art, a photo copy) or likeness (not the same person)
-  exclude  remove the photo from the dataset, for every recipe; `ds run` skips it from then on
+  exclude  remove the photo from the dataset, for every recipe; `ds run` skips it from then on;
+           optional reason: lighting (backlit, blown out, too dark)
 
 Decisions are appended to reviews/decisions.jsonl (tracked in git: ids, keys and verdicts only,
 no images). The latest decision for a (photo, teacher key) wins, so changing your mind is just
@@ -29,7 +30,8 @@ DECISIONS = Path("reviews/decisions.jsonl")
 PAGE = Path(__file__).with_name("review.html")
 
 VERDICTS = {"pick", "reject", "exclude"}
-REASONS = {"style", "likeness"}  # why a reject; none means another reason
+REASONS = {"reject": {"style", "likeness"},  # why a reject; none means another reason
+           "exclude": {"lighting"}}  # why a photo was removed; none means another reason
 
 _lock = threading.Lock()
 
@@ -109,8 +111,8 @@ class Review:
             raise ValueError("bad photo or verdict")
         seed = body.get("seed")
         reason = body.get("reason")
-        if reason is not None and (verdict != "reject" or reason not in REASONS):
-            raise ValueError(f"reason is for a reject, one of {sorted(REASONS)}")
+        if reason is not None and reason not in REASONS.get(verdict, ()):
+            raise ValueError(f"reasons: {', '.join(f'{v} {sorted(r)}' for v, r in REASONS.items())}")
         if verdict == "pick" and seed not in self.r.seeds:
             raise ValueError("pick needs one of the recipe's seeds")
         rec = {
