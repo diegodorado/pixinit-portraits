@@ -1,0 +1,22 @@
+# v7 on batch1: 75% accepted; 11 of 19 rejects were "equals the photo" (smooth, airbrushed shading on men).
+# v8 (sweep8 column flat-s60): strength 0.6 and a flat-shading prompt and negative. LoRA 1.2 looked
+# even more like pixel art but drew gappy or missing teeth. Everything else as v7.
+seeds = [42, 43, 44, 45]
+
+[crop]
+zoom = 1.9
+bg = "#808080"
+
+[teacher]
+backend = "sd15"
+cond = "img2img"
+strength = 0.6
+face = 0.4
+guidance = 1.5
+prompt = "cute charming pixel art portrait of {who}, 16-bit retro game style, adorable friendly look, soft appealing features, recognizable likeness, natural eye color, keep glasses, clean flat colors, flat shading, limited palette, hard edges, dark outline, plain background"
+neg = "photorealistic, smooth, blurry, gradient, soft shading, realistic shading, airbrushed, 3d render, glowing eyes, bright blue eyes, colored eyes, doll face, anime, text, letters, watermark, ugly, unflattering, creepy, harsh wrinkles, distorted face"
+labels = "clip-l14-fairface-v1+facial-hair"
+
+[post]
+px = 128
+colors = 8
