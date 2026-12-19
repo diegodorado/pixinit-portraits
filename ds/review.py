@@ -83,13 +83,12 @@ class Review:
         return {"recipe": self.r.name, "set": self.set_name, "gen": self.r.gen_key(),
                 "post": self.r.post_key(), "all_seeds": self.r.seeds, "items": out}
 
-    def announce_if_finished(self) -> None:
-        """Print one line when the last photo is decided, so whoever runs the review (a person
-        or an agent watching the log) knows to go on."""
+    def finish(self) -> None:
+        """The reviewer pressed Enter on the last-chance list. Print one line, so whoever runs the
+        review (a person or an agent watching the log) knows to go on."""
         items = [i for i in self.items()["items"] if i["seeds"]]
-        if getattr(self, "_announced", False) or not all(i["decision"] or i["excluded"] for i in items):
-            return
-        self._announced = True
+        if not all(i["decision"] or i["excluded"] for i in items):
+            raise ValueError("some photos are still undecided")
         print(f"REVIEW FINISHED: {self.r.name} on {self.set_name}, {len(items)} photos decided", flush=True)
 
     def image(self, kind: str, pid: str, seed: int | None) -> bytes | None:
@@ -159,15 +158,19 @@ def make_handler(rv: Review):
             self._send(HTTPStatus.NOT_FOUND, b"not found", "text/plain")
 
         def do_POST(self):
-            if urlparse(self.path).path != "/api/decision":
+            path = urlparse(self.path).path
+            if path not in ("/api/decision", "/api/finish"):
                 return self._send(HTTPStatus.NOT_FOUND, b"not found", "text/plain")
             try:
                 n = int(self.headers.get("Content-Length", 0))
-                rec = rv.decide(json.loads(self.rfile.read(n)))
+                body = self.rfile.read(n)
+                if path == "/api/finish":
+                    rv.finish()
+                    return self._json({"ok": True})
+                rec = rv.decide(json.loads(body))
             except (ValueError, json.JSONDecodeError) as e:
                 return self._json({"error": str(e)}, HTTPStatus.BAD_REQUEST)
             self._json(rec)
-            rv.announce_if_finished()
 
     return H
 

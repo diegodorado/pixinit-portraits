@@ -53,6 +53,16 @@
   .done.show { display: block; }
   .done b { color: var(--pick); font-size: 16px; }
   body.over .stage, body.over .actions, body.over .checklist, body.over .recent { display: none; }
+  .recheck { display: none; }
+  body.rechecking .recheck { display: block; }
+  .recheck .head { position: sticky; top: 52px; z-index: 1; background: var(--bg); padding: 4px 0 10px; }
+  .recheck .row { cursor: pointer; }
+  .recheck .row.cur { border-color: var(--ink); box-shadow: 0 0 0 3px #1d1c1a22; }
+  .recheck .row.changed { border-color: var(--pick); }
+  .recheck .row.changed.cur { box-shadow: 0 0 0 3px #1f8a4c55; }
+  .recheck figure { position: relative; }
+  .recheck figure .key { position: absolute; top: 4px; left: 4px; width: 22px; height: 22px; border-radius: 50%; background: var(--ink); color: #fff; display: grid; place-items: center; font-size: 12px; font-weight: 600; }
+  .recheck img.chosen { border-color: var(--pick); }
   .summary h2 { font-size: 15px; margin: 22px 0 8px; }
   .summary h2.remove { color: var(--remove); } .summary h2.reject { color: var(--reject); } .summary h2.pick { color: var(--pick); }
   .row { display: flex; gap: 10px; align-items: flex-start; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 8px; margin-bottom: 8px; }
@@ -87,6 +97,7 @@
 
 <main>
   <div class="done" id="done"></div>
+  <div class="recheck" id="recheck"></div>
   <div class="stage">
     <div class="photo">
       <img id="photo" alt="The photo, as the teacher saw it">
@@ -132,6 +143,9 @@
       <li><b>Remove photo</b> <kbd>R</kbd>: the photo itself shouldn't be in the dataset, for any reason you judge (blurry, face cut off, several faces, side view, very dark, not a real photo…). It's dropped for every recipe and never generated again.</li>
       <li><b>Bad lighting</b> <kbd>T</kbd>: remove the photo because of its light (backlit, blown out, too dark, strong colored light). Same as Remove, with the reason kept.</li>
     </ul>
+    <p>Decisions are final while you go. After the last photo you get one <b>last chance</b>: every
+    rejected and removed photo on one page. <kbd>1</kbd>–<kbd>4</kbd> picks a drawing for the highlighted
+    row, <kbd>↑</kbd> <kbd>↓</kbd> move, and <kbd>Enter</kbd> finishes the review.</p>
 
     <h3>What makes a good pick, in order</h3>
     <ol>
@@ -179,7 +193,6 @@ function counts() {
 }
 
 function render() {
-  $("done").classList.toggle("show", !items().some(isOpen));
   const it = items()[idx], d = it.decision, st = $("status");
   $("meta").textContent = `${data.recipe} on ${data.set}`;
   $("photo").src = img("crop", it.photo);
@@ -221,7 +234,63 @@ function next() {
     const j = (idx + step) % n;
     if (isOpen(items()[j])) { idx = j; return render(); }
   }
-  render(); finished();
+  render(); recheck();
+}
+
+// Last chance: every rejection on one page. 1-4 picks a drawing for the highlighted row,
+// up/down move, Enter ends the review (and tells the server, which prints REVIEW FINISHED).
+let phase = "review", rows = [], cur = 0;
+function recheck() {
+  phase = "recheck";
+  document.body.classList.add("over", "rechecking");
+  const all = items().filter(i => i.seeds.length);
+  rows = [...all.filter(i => !i.excluded && i.decision?.verdict === "reject"), ...all.filter(i => i.excluded)];
+  cur = 0;
+  drawRecheck();
+}
+function rowLabel(it) {
+  if (it.changed) return `Picked ${it.seeds.indexOf(it.decision.seed) + 1}<span>was: ${it.was}</span>`;
+  const d = it.decision || {};
+  return (it.excluded ? (d.reason ? REASON[d.reason] : "Removed") : (d.reason ? REASON[d.reason] : "other flaw")) + `<span>${it.photo.slice(0, 8)}</span>`;
+}
+function drawRecheck() {
+  const head = `<div class="head"><b>Last chance: ${rows.length} rejection${rows.length === 1 ? "" : "s"}.</b>
+    <span class="muted"><kbd>1</kbd>–<kbd>4</kbd> pick a drawing · <kbd>↑</kbd> <kbd>↓</kbd> move · <kbd>Enter</kbd> finish the review</span></div>`;
+  const body = rows.map((it, r) => {
+    const figs = [`<figure><img src="${img("crop", it.photo)}" loading="lazy"><figcaption>input</figcaption></figure>`]
+      .concat(it.seeds.map((s, n) => `<figure><div class="key">${n + 1}</div><img class="${it.changed && it.decision.seed === s ? "chosen" : ""}" src="${img("drawing", it.photo, s)}" loading="lazy"></figure>`));
+    return `<div class="row${r === cur ? " cur" : ""}${it.changed ? " changed" : ""}" data-r="${r}"><div class="what">${rowLabel(it)}</div>${figs.join("")}</div>`;
+  }).join("");
+  $("recheck").innerHTML = head + (rows.length ? body : `<p>Nothing was rejected. Press <kbd>Enter</kbd> to finish.</p>`);
+  $("recheck").querySelectorAll(".row").forEach(el => el.onclick = () => { cur = +el.dataset.r; drawRecheck(); });
+  $("recheck").querySelector(".row.cur")?.scrollIntoView({ block: "nearest" });
+}
+async function repick(n) {
+  const it = rows[cur];
+  if (!it || it.seeds[n] === undefined || busy) return;
+  busy = true;
+  try {
+    const was = it.changed ? it.was : (it.excluded ? "removed" : "none good");
+    const res = await fetch("/api/decision", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ photo: it.photo, verdict: "pick", seed: it.seeds[n], reason: null }) });
+    if (!res.ok) { toast("Not saved: " + (await res.json()).error); return; }
+    Object.assign(it, { decision: { verdict: "pick", seed: it.seeds[n], reason: null }, excluded: false, changed: true, was });
+    toast(`Picked ${n + 1}`);
+    cur = Math.min(cur + 1, rows.length - 1);
+    drawRecheck();
+  } finally { busy = false; }
+}
+async function finishReview() {
+  if (busy) return;
+  busy = true;
+  try {
+    const res = await fetch("/api/finish", { method: "POST" });
+    if (!res.ok) { toast("Not finished: " + (await res.json()).error); return; }
+    phase = "done";
+    document.body.classList.remove("rechecking");
+    finished();
+    window.scrollTo(0, 0);
+  } finally { busy = false; }
 }
 
 // Nothing left: say so, with the tally, instead of leaving the last photo looking undecided.
@@ -286,6 +355,14 @@ async function save(it, verdict, seed, reason) {
 
 document.addEventListener("keydown", (e) => {
   if ($("guide").open || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (phase === "recheck") {
+    if (/^[1-9]$/.test(e.key)) return repick(+e.key - 1);
+    if (e.key === "ArrowDown") { e.preventDefault(); cur = Math.min(cur + 1, rows.length - 1); return drawRecheck(); }
+    if (e.key === "ArrowUp") { e.preventDefault(); cur = Math.max(cur - 1, 0); return drawRecheck(); }
+    if (e.key === "Enter") return finishReview();
+    return;
+  }
+  if (phase === "done") return;
   const it = items()[idx], k = e.key.toLowerCase();
   if (/^[1-9]$/.test(k) && it.seeds[+k - 1] !== undefined) return decide("pick", it.seeds[+k - 1]);
   if (k === "w") return decide("reject");
@@ -309,7 +386,7 @@ $("lightBtn").onclick = () => decide("exclude", undefined, "lighting");
   const first = items().findIndex(isOpen);
   idx = first >= 0 ? first : 0;
   render();
-  if (first < 0) finished();
+  if (first < 0) recheck();
   if (!localStorage.getItem("guideSeen") && location.hash !== "#noguide") { $("guide").showModal(); localStorage.setItem("guideSeen", "1"); }
 })();
 </script>
