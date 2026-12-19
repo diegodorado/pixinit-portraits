@@ -52,6 +52,17 @@
   .done { display: none; margin: 0 0 18px; background: var(--panel); border: 2px solid var(--pick); border-radius: 10px; padding: 14px 18px; }
   .done.show { display: block; }
   .done b { color: var(--pick); font-size: 16px; }
+  body.over .stage, body.over .actions, body.over .checklist, body.over .recent { display: none; }
+  .summary h2 { font-size: 15px; margin: 22px 0 8px; }
+  .summary h2.remove { color: var(--remove); } .summary h2.reject { color: var(--reject); } .summary h2.pick { color: var(--pick); }
+  .row { display: flex; gap: 10px; align-items: flex-start; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 8px; margin-bottom: 8px; }
+  .row figure { margin: 0; text-align: center; font-size: 11px; color: var(--muted); }
+  .row img { width: 150px; height: 150px; display: block; border-radius: 4px; border: 2px solid transparent; }
+  .row .what { min-width: 150px; font-weight: 600; padding-top: 4px; }
+  .picks { display: flex; flex-wrap: wrap; gap: 8px; }
+  .pair { display: flex; gap: 2px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 4px; }
+  .pair img { width: 110px; height: 110px; display: block; border-radius: 3px; }
+  .row .what span { display: block; font-weight: 400; color: var(--muted); font-size: 12px; }
   .toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); background: var(--ink); color: #fff; padding: 8px 14px; border-radius: 8px; opacity: 0; transition: opacity .2s; pointer-events: none; }
   .toast.show { opacity: .92; }
 
@@ -221,8 +232,31 @@ function finished() {
   $("done").innerHTML = `<b>All ${all.length} decided. You're done with ${data.recipe} on ${data.set}.</b>
     <div>${picked} picked, ${none} none good (${why("likeness")} not them, ${why(null)} other flaw, ${why("style")} equals the photo),
     ${n(i => i.excluded)} removed: <b>${pct}%</b> accepted. You can close this tab.</div>
-`;
+    ${summary(all)}`;
+  document.body.classList.add("over");
   $("done").classList.add("show");
+}
+
+// Every photo and what was done with it: removed first, then none good, then picked.
+function summary(all) {
+  const fig = (src, cap, cls = "") => `<figure><img class="${cls}" src="${src}" loading="lazy"><figcaption>${cap}</figcaption></figure>`;
+  const what = (t, sub) => `<div class="what">${t}<span>${sub}</span></div>`;
+  const row = (it, label) => {
+    const d = it.decision || {}, figs = [fig(img("crop", it.photo), "input")];
+    if (it.excluded) figs.push(fig(img("photo", it.photo), "before cutout"));
+    it.seeds.forEach((s, n) => figs.push(fig(img("drawing", it.photo, s), `${n + 1}`)));
+    return `<div class="row">${what(label, it.photo.slice(0, 8))}${figs.join("")}</div>`;
+  };
+  const group = (title, cls, list, label) => list.length
+    ? `<h2 class="${cls}">${title} (${list.length})</h2>` + list.map(i => row(i, label(i))).join("") : "";
+  const rej = all.filter(i => !i.excluded && i.decision?.verdict === "reject");
+  const picks = all.filter(i => !i.excluded && i.decision?.verdict === "pick");
+  return `<div class="summary">
+    ${group("Removed photos", "remove", all.filter(i => i.excluded), () => "Removed")}
+    ${group("None good", "reject", rej, i => i.decision.reason ? REASON[i.decision.reason] : "other flaw")}
+    ${picks.length ? `<h2 class="pick">Picked (${picks.length})</h2><div class="picks">` + picks.map(i =>
+      `<div class="pair" title="${i.photo.slice(0, 8)}"><img src="${img("crop", i.photo)}" loading="lazy"><img src="${img("drawing", i.photo, i.decision.seed)}" loading="lazy"></div>`).join("") + "</div>" : ""}
+  </div>`;
 }
 
 let busy = false;

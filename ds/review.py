@@ -95,6 +95,8 @@ class Review:
             return None
         if kind == "crop":
             path = self.crop_d / f"{pid}.png"
+        elif kind == "photo":  # the crop before the cutout (recipes with a bg)
+            path = self.crop_d / f"{pid}_photo.png"
         elif kind in ("drawing", "sprite") and seed in self.r.seeds:
             path = (self.gen_d if kind == "drawing" else self.post_d) / f"{pid}_s{seed}.png"
         else:
