@@ -364,6 +364,99 @@ def cmd_stats(args) -> None:
 
 # ---------------------------------------------------------------- compare
 
+def cmd_preview(args) -> None:
+    """A local page of every picked pair so far: the dataset as it stands (out/preview.html)."""
+    import html
+    import os
+
+    from .review import excluded, load_decisions
+
+    photos = store.load_photos()
+    by_gen = {}
+    for f in sorted(Path("recipes").glob("*.toml")):
+        r = rc.load(f)
+        by_gen[r.gen_key()] = r
+    decisions = load_decisions()
+    gone = excluded(decisions)
+    # The latest decision per photo and teacher; a photo picked under several recipes shows once,
+    # with its newest pick.
+    last: dict[tuple[str, str], dict] = {}
+    for d in decisions:
+        last[(d["photo"], d.get("gen"))] = d
+    newest: dict[str, dict] = {}
+    for d in last.values():
+        if d["verdict"] == "pick" and d["photo"] in photos and d["photo"] not in gone and d.get("gen") in by_gen:
+            if d["photo"] not in newest or d["at"] > newest[d["photo"]]["at"]:
+                newest[d["photo"]] = d
+    out = Path(args.out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    rel = lambda p: html.escape(os.path.relpath(p, out.parent))
+    cards = []
+    # Newest recipe first (its picks were judged with the latest bar), then in review order.
+    order = sorted(newest.values(), key=lambda d: d["at"])
+    order.sort(key=lambda d: by_gen[d["gen"]].name, reverse=True)
+    for d in order:
+        p, r = photos[d["photo"]], by_gen[d["gen"]]
+        crop_d = store.STAGES / "crop" / r.crop_key()
+        photo = crop_d / f"{p.id}_photo.png"
+        photo = photo if photo.exists() else crop_d / f"{p.id}.png"
+        drawing = store.STAGES / "gen" / d["gen"] / f"{p.id}_s{d['seed']}.png"
+        sprite = store.STAGES / "post" / d["post"] / f"{p.id}_s{d['seed']}.png"
+        if not (photo.exists() and drawing.exists()):
+            continue
+        ok = is_portrait(p.quality) and p.attrs.get("age") not in SKIP_AGES
+        tags = [r.name, p.source, p.attrs.get("age", "?"), p.attrs.get("gender", "?")]
+        if not ok:
+            tags.append("fails today's filter")
+        cards.append(
+            f'<figure data-recipe="{html.escape(r.name)}" data-ok="{int(ok)}" data-src="{p.source}">'
+            f'<div class="imgs"><img src="{rel(photo)}" loading="lazy"><img src="{rel(drawing)}" loading="lazy">'
+            f'<img class="px" src="{rel(sprite)}" loading="lazy"></div>'
+            f'<figcaption>{" · ".join(html.escape(str(x)) for x in tags)} · {p.id[:8]}</figcaption></figure>')
+    recipes = sorted({c.split('data-recipe="')[1].split('"')[0] for c in cards}, reverse=True)
+    buttons = "".join(f'<label><input type="checkbox" value="{x}" checked> {x}</label>' for x in recipes)
+    out.write_text(PREVIEW_PAGE.replace("{N}", str(len(cards))).replace("{BUTTONS}", buttons)
+                   .replace("{CARDS}", "\n".join(cards)))
+    print(f"{out}: {len(cards)} pairs")
+
+
+PREVIEW_PAGE = """<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Dataset preview</title>
+<style>
+  body { margin: 0; font: 14px/1.4 system-ui, sans-serif; background: #f6f5f2; color: #1d1c1a; }
+  header { position: sticky; top: 0; background: #fff; border-bottom: 1px solid #e2dfd8; padding: 10px 20px;
+           display: flex; gap: 18px; align-items: center; flex-wrap: wrap; z-index: 1; }
+  h1 { font-size: 15px; margin: 0; } label { color: #6b6862; cursor: pointer; }
+  main { display: grid; grid-template-columns: repeat(auto-fill, minmax(420px, 1fr)); gap: 14px; padding: 16px 20px; }
+  figure { margin: 0; background: #fff; border: 1px solid #e2dfd8; border-radius: 10px; padding: 8px; }
+  .imgs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  img { width: 100%; aspect-ratio: 1; display: block; border-radius: 4px; background: #eeece6; }
+  img.px { image-rendering: pixelated; }
+  figcaption { font-size: 12px; color: #6b6862; margin-top: 6px; }
+  figure[data-ok="0"] figcaption { color: #c2402a; }
+  #count { color: #6b6862; }
+</style></head><body>
+<header><h1>Dataset preview: picked pairs</h1><span id="count">{N} pairs</span>
+  <span>photo · drawing · 128 px sprite</span>
+  <span>{BUTTONS}</span>
+  <label><input type="checkbox" id="okOnly"> only photos that pass today's filter</label>
+</header>
+<main>{CARDS}</main>
+<script>
+const boxes = [...document.querySelectorAll("header input[value]")], ok = document.getElementById("okOnly");
+function apply() {
+  const on = new Set(boxes.filter(b => b.checked).map(b => b.value)); let n = 0;
+  for (const f of document.querySelectorAll("figure")) {
+    const show = on.has(f.dataset.recipe) && (!ok.checked || f.dataset.ok === "1");
+    f.style.display = show ? "" : "none"; n += show;
+  }
+  document.getElementById("count").textContent = n + " pairs";
+}
+[...boxes, ok].forEach(b => b.onchange = apply);
+</script></body></html>
+"""
+
+
 def cmd_compare(args) -> None:
     recipes = [rc.load(rc.resolve(x)) for x in args.recipes]
     ids = store.read_set(args.set)
@@ -480,6 +573,10 @@ def main() -> None:
     s.add_argument("--sets", nargs="+", help="default: every set")
     s.add_argument("--all", action="store_true", help="also list recipe/set pairs with no reviews")
     s.set_defaults(fn=cmd_stats)
+
+    s = sub.add_parser("preview", help="local page of every picked pair so far (out/preview.html)")
+    s.add_argument("-o", "--out", default="out/preview.html")
+    s.set_defaults(fn=cmd_preview)
 
     s = sub.add_parser("compare", help="side-by-side sheet of recipes on a set")
     s.add_argument("recipes", nargs="+")
