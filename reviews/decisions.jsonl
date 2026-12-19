@@ -473,3 +473,24 @@
 {"photo": "19938d391b72", "verdict": "pick", "seed": 44, "recipe": "v8", "gen": "ebfe18e9b5", "post": "fcb05be000", "at": "2026-12-19T16:52:01"}
 {"photo": "91f10fe40834", "verdict": "pick", "seed": 45, "recipe": "v8", "gen": "ebfe18e9b5", "post": "fcb05be000", "at": "2026-12-19T16:52:11"}
 {"photo": "c0beba870a02", "verdict": "pick", "seed": 45, "recipe": "v8", "gen": "ebfe18e9b5", "post": "fcb05be000", "at": "2026-12-19T16:52:20"}
+{"photo": "2ded994414ef", "verdict": "exclude", "note": "costume and hands on the head", "by": "claude", "at": "2026-12-19T17:25:21"}
+{"photo": "d5fd00ca90c3", "verdict": "exclude", "note": "hand with food", "by": "claude", "at": "2026-12-19T17:25:22"}
+{"photo": "7223a1c9f811", "verdict": "exclude", "note": "second face", "by": "claude", "at": "2026-12-19T17:25:23"}
+{"photo": "4d317b25d887", "verdict": "exclude", "note": "second person behind", "by": "claude", "at": "2026-12-19T17:25:24"}
+{"photo": "360f743afae0", "verdict": "exclude", "note": "headset microphone in the mouth", "by": "claude", "at": "2026-12-19T17:25:25"}
+{"photo": "8c51d3181eef", "verdict": "exclude", "note": "looking down", "by": "claude", "at": "2026-12-19T17:25:26"}
+{"photo": "45b4b88ebdfd", "verdict": "exclude", "note": "headset microphone on the face", "by": "claude", "at": "2026-12-19T17:25:27"}
+{"photo": "40564f855f3b", "verdict": "exclude", "note": "microphone; greenish light", "by": "claude", "at": "2026-12-19T17:25:28"}
+{"photo": "9a822e9ee3a3", "verdict": "exclude", "note": "second face", "by": "claude", "at": "2026-12-19T17:25:29"}
+{"photo": "56d3eb6d1fa1", "verdict": "exclude", "note": "dark lighting; second person's hair", "by": "claude", "at": "2026-12-19T17:25:30"}
+{"photo": "53f5ac734bdd", "verdict": "exclude", "note": "harsh lighting from below", "by": "claude", "at": "2026-12-19T17:25:31"}
+{"photo": "a1d8ed5ab513", "verdict": "exclude", "note": "phone in the hand", "by": "claude", "at": "2026-12-19T17:25:32"}
+{"photo": "c4d4b7362340", "verdict": "exclude", "note": "bad cutout (hole from leaves)", "by": "claude", "at": "2026-12-19T17:25:33"}
+{"photo": "9c7488f20bdc", "verdict": "exclude", "note": "microphone over the chin", "by": "claude", "at": "2026-12-19T17:25:34"}
+{"photo": "acc98d6d78b1", "verdict": "exclude", "note": "stick across the face", "by": "claude", "at": "2026-12-19T17:25:35"}
+{"photo": "48b927bfebf6", "verdict": "exclude", "note": "arm raised to the head", "by": "claude", "at": "2026-12-19T17:25:37"}
+{"photo": "bd5384d7472c", "verdict": "exclude", "note": "hands behind the head", "by": "claude", "at": "2026-12-19T17:25:38"}
+{"photo": "f8c9c439d1b7", "verdict": "exclude", "note": "magenta lighting", "by": "claude", "at": "2026-12-19T17:25:39"}
+{"photo": "1e8044bc86be", "verdict": "exclude", "note": "looking down", "by": "claude", "at": "2026-12-19T17:25:40"}
+{"photo": "d770ac59a415", "verdict": "exclude", "note": "face paint", "by": "claude", "at": "2026-12-19T17:25:41"}
+{"photo": "3b70a898e6f5", "verdict": "exclude", "note": "microphone, mid-speech", "by": "claude", "at": "2026-12-19T17:25:42"}

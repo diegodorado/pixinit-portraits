@@ -8,7 +8,8 @@
   ds set NAME --random N | --add ID...    make or edit a photo set (e.g. golden); --portrait filters
   ds sets                                 list sets
   ds sheet NAME                           contact sheet of a set, labeled with ids
-  ds run RECIPE --set NAME                crop -> teacher -> post, skipping what's cached
+  ds run RECIPE --set NAME                crop -> teacher -> post, skipping what's cached (--crop-only)
+  ds remove ID... --note TEXT [--by WHO]  remove photos from the dataset (e.g. Claude's screen)
   ds review RECIPE --set NAME             web page: pick the best result, none is good, or remove the photo
   ds stats [RECIPE...]                    review results: acceptance per recipe and set
   ds compare RECIPE [RECIPE...] --set NAME    side by side: photo | each recipe's sprites
@@ -163,7 +164,9 @@ def cmd_set(args) -> None:
     ids = store.read_set(args.name) if path.exists() else []
     if args.random or args.stratify:
         pool = store.read_set(args.from_set) if args.from_set else list(photos)
-        seen = {i for s in args.not_in for i in store.read_set(s)}
+        from .review import excluded
+
+        seen = {i for s in args.not_in for i in store.read_set(s)} | excluded()
         pool = [i for i in pool if i not in seen]
         conds = [w.split("=", 1) for w in args.where or []]
         pool = [
@@ -277,6 +280,9 @@ def cmd_run(args) -> None:
             crop = flatten(crop, mask, bg)
         Image.fromarray(crop_face(img, p.face_square, r.crop.ref_size, r.crop.ref_zoom)).save(ref_png)
         Image.fromarray(crop).save(crop_png)  # last: its existence marks the crop as done
+    if args.crop_only:
+        print(f"cropped {len(ids)} photos in {crop_d}")
+        return
     if matte is not None:
         del matte
         import gc
@@ -328,6 +334,19 @@ def cmd_run(args) -> None:
 
 
 # ---------------------------------------------------------------- review
+
+def cmd_remove(args) -> None:
+    from .review import DECISIONS, _lock
+
+    photos = store.load_photos()
+    if bad := [i for i in args.ids if i not in photos]:
+        sys.exit(f"unknown photo ids: {' '.join(bad)}")
+    at = time.strftime("%Y-%m-%dT%H:%M:%S")
+    with _lock, DECISIONS.open("a") as f:
+        for i in args.ids:
+            f.write(json.dumps({"photo": i, "verdict": "exclude", "note": args.note, "by": args.by, "at": at}) + "\n")
+    print(f"removed {len(args.ids)} photos ({args.by}: {args.note})")
+
 
 def cmd_review(args) -> None:
     from .review import serve
@@ -560,7 +579,14 @@ def main() -> None:
     s.add_argument("--set", required=True)
     s.add_argument("--seeds", type=int, nargs="+", help="override the recipe's seeds")
     s.add_argument("--limit", type=int)
+    s.add_argument("--crop-only", action="store_true", help="only crop and cut out (to screen photos first)")
     s.set_defaults(fn=cmd_run)
+
+    s = sub.add_parser("remove", help="remove photos from the dataset, with a note (later runs and sets skip them)")
+    s.add_argument("ids", nargs="+")
+    s.add_argument("--note", required=True)
+    s.add_argument("--by", default="human")
+    s.set_defaults(fn=cmd_remove)
 
     s = sub.add_parser("review", help="local web page to pick the best result, reject all, or remove the photo")
     s.add_argument("recipe")

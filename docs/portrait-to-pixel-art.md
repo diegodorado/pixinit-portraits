@@ -255,28 +255,18 @@ more than a big one for a small model. Picks go first (which drawing, if any), t
 final sprite. The picks would also train an automatic seed picker, if it ever has to scale past
 hand review.
 
-**Claude screens out rejections first (planned).** Claude is likely good at the clear failures
-and less so at fine likeness and taste, so the work splits that way:
+**Claude removes bad photos before drawing.** Every removal reason can be seen in the photo and
+its cutout, so the screen runs before the teacher and saves its time too:
 
-1. **Claude screens** each batch before the human review. It looks at the photo and its four
-   drawings and marks two things. A photo to remove: hands, a second face, a bad cutout, bad
-   lighting. A photo where none of the drawings is good: a photo copy, smooth realistic shading,
-   broken drawings. Each mark has a reason, like the review keys (`likeness`, `style`,
-   `lighting`, or other). Claude does not pick among the drawings.
-2. **The human reviews Claude's marks:** a fast pass that confirms or overturns them. Overturned
-   photos go back into the normal review.
-3. **The human picks** 1 to 4 for everything else, as now. Few rejections should be left, so
-   this pass is quick.
-4. **Agreement is tracked:** Claude's marks go to reviews/decisions.jsonl as their own entries
-   (`by: claude`), next to the human decision. Agreement per batch is reported, so we know how
-   far to trust the screen. The human decision always wins.
+1. `ds set` picks about 110 photos, and `ds run RECIPE --set NAME --crop-only` crops and cuts them out.
+2. Claude looks at the photo and its cutout and removes what would spoil the pair: hands or objects
+   on the face (microphones, phones), a second face, a bad cutout, bad lighting, looking down, face
+   paint or costumes, children under 10. Each goes to reviews/decisions.jsonl as `ds remove ID
+   --by claude --note TEXT`. Wrongly removed good photos cost nothing: there are plenty.
+3. The set is trimmed to 80 and drawn; the human reviews as before (R and T still remove photos).
 
-**First test:** a blind screen of a round already reviewed by hand (round5, v6) and its
-agreement with the human decisions. If Claude catches most rejections and rarely flags a photo
-the human picked from, it is used from the next batch on.
-
-**Cost:** each photo is one image strip (the photo and its four drawings), and an 80-photo batch
-is about 25–40k tokens.
+Claude does not judge the drawings. In a blind test on round5 (v6) it found 9 of the 11 photos the
+human removed, but only 1 of the 8 photos where no drawing was good: likeness and style stay human.
 
 **Where things live:** the code, recipes, manifest, credits, sets and review decisions in this
 repo on GitHub; the dataset pairs and the trained model in Hugging Face repos, private until
