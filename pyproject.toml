@@ -8,6 +8,7 @@ dependencies = [
     "diffusers>=0.43.0",
     "einops>=0.8.2",
     "kornia>=0.9.2",
+    "mediapipe>=1.5.0",
     "numpy>=2.5.5",
     "opencv-python>=4.10,<5",
     "peft>=0.22.0",

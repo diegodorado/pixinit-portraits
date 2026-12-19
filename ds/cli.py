@@ -31,7 +31,7 @@ from . import store
 from .faces import best_face, crop_face, detect_faces, yaw
 from . import manifest
 from .prompt import who
-from .quality import PORTRAIT, SKIP_AGES, is_portrait, measure
+from .quality import PORTRAIT, SKIP_AGES, is_portrait, measure, needs_measure
 from .post import quantize
 
 IMAGE_EXTS = {".jpg", ".jpeg", ".png", ".webp"}
@@ -124,7 +124,7 @@ def cmd_fetch(args) -> None:
 def cmd_quality(args) -> None:
     """Measure photos registered before quality.py existed (or all, with --redo)."""
     photos = store.load_photos()
-    todo = [p for p in photos.values() if args.redo or p.quality is None]
+    todo = [p for p in photos.values() if args.redo or needs_measure(p.quality)]
     for n, p in enumerate(todo, 1):
         img = cv2.imread(p.src)
         p.quality = measure(img) if img is not None else {"faces": 0}
@@ -445,7 +445,7 @@ def main() -> None:
                    help="only heads turned at most this much (0 = facing the camera, ~0.6 = profile)")
     s.add_argument("--from-set", help="draw from this set instead of all photos")
     s.add_argument("--portrait", action="store_true",
-                   help="only good portrait inputs: one clear face, no babies (see ds/quality.py)")
+                   help="only good portrait inputs: one person, nothing on the face, no kids (see ds/quality.py)")
     s.add_argument("--seed", type=int, default=0)
     s.add_argument("--add", nargs="+", metavar="ID")
     s.add_argument("--remove", nargs="+", metavar="ID")
