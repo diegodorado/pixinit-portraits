@@ -398,8 +398,7 @@ def cmd_preview(args) -> None:
     for d in order:
         p, r = photos[d["photo"]], by_gen[d["gen"]]
         crop_d = store.STAGES / "crop" / r.crop_key()
-        photo = crop_d / f"{p.id}_photo.png"
-        photo = photo if photo.exists() else crop_d / f"{p.id}.png"
+        photo = crop_d / f"{p.id}.png"  # the student's input: what the teacher saw (no background in v6+)
         drawing = store.STAGES / "gen" / d["gen"] / f"{p.id}_s{d['seed']}.png"
         sprite = store.STAGES / "post" / d["post"] / f"{p.id}_s{d['seed']}.png"
         if not (photo.exists() and drawing.exists()):

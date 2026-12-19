@@ -226,7 +226,7 @@ the prompt). Acceptance so far: v1 64–66%, v2 77% and v3 75–77% on front-fac
 | 3 | Pilot dataset: about 700 FFHQ photos on the 3080 (2,800 drawings, a few hours), all picked and rated by hand, giving about 500 pairs | compute, plus about 2 h of review |
 | 4 | **First student:** a small pix2pix U-Net (5–15M parameters), L1 + PatchGAN loss, on the 3080 (1–2 h). ONNX at fp16, roughly 10–30 MB. Run in a bare page with onnxruntime-web on WebGPU | 1–2 sessions |
 | 5 | Scale to about 3,000 pairs, all reviewed by hand (about 4,000 photos, 6–9 h over several sessions), retrain, test on real selfies, iterate | ongoing |
-| 6 | Wire it in behind the portrait button: face detection and crop in the browser, then the model, then the existing preprocessing and dithering. Host the weights outside git | 1–2 sessions |
+| 6 | Wire it in behind the portrait button: face detection, crop and background removal in the browser, then the model, then the existing preprocessing and dithering. Host the weights outside git | 1–2 sessions |
 
 **When to train first:** at about 500–1,000 accepted pairs. The original pix2pix learned usable
 results from 400 pairs, and flips, small shifts and color jitter stretch the data. The first
@@ -243,6 +243,11 @@ show which data problems matter. A good model needs about 3,000–5,000 pairs.
 4. **Inputs like the app's.** FFHQ is aligned Flickr photos; users upload phone selfies. The
    browser must crop exactly as training did (YuNet is ONNX, so the same detector can run in the
    browser), and the test set needs real selfies.
+6. **No background on either side (from v6).** The pair is the person on flat gray #808080
+   (BiRefNet cutout) → the drawing on the same gray. The student never sees a background, so
+   pixinit removes it before the model: a small in-browser person segmenter (for example
+   MediaPipe's selfie segmenter, Apache 2.0), then the same flat gray. The untouched crop and the
+   mask are kept in the crop stage, so switching to real-photo inputs later needs no regeneration.
 5. **Diversity:** ages, skin tones, glasses, beards, hats, lighting.
 
 **Review:** every pair is reviewed by hand, up to about 3,000: a clean, consistent dataset matters
