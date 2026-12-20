@@ -427,15 +427,104 @@ def cmd_preview(args) -> None:
         if not ok:
             tags.append("fails today's filter")
         cards.append(
-            f'<figure data-recipe="{html.escape(r.name)}" data-ok="{int(ok)}" data-src="{p.source}">'
-            f'<div class="imgs"><img src="{rel(photo)}" loading="lazy"><img src="{rel(drawing)}" loading="lazy">'
-            f'<img class="px" src="{rel(sprite)}" loading="lazy"></div>'
-            f'<figcaption>{" · ".join(html.escape(str(x)) for x in tags)} · {p.id[:8]}</figcaption></figure>')
+            f'<figure data-recipe="{html.escape(r.name)}" data-ok="{int(ok)}" data-src="{p.source}" '
+            f'title="{" · ".join(html.escape(str(x)) for x in tags)} · {p.id}">'
+            f'<img src="{rel(photo)}" loading="lazy"><img src="{rel(drawing)}" loading="lazy">'
+            f'<img class="px" src="{rel(sprite)}" loading="lazy"></figure>')
     recipes = sorted({c.split('data-recipe="')[1].split('"')[0] for c in cards}, reverse=True)
-    buttons = "".join(f'<label><input type="checkbox" value="{x}" checked> {x}</label>' for x in recipes)
+    current = {r for r in recipes if r >= "v6"}
+    buttons = "".join(f'<label><input type="checkbox" value="{x}"{" checked" if x in current else ""}> {x}</label>'
+                      for x in recipes)
     out.write_text(PREVIEW_PAGE.replace("{N}", str(len(cards))).replace("{BUTTONS}", buttons)
+                   .replace("{STATS}", _progress_html(decisions, by_gen, photos, gone))
                    .replace("{CARDS}", "\n".join(cards)))
     print(f"{out}: {len(cards)} pairs")
+
+
+# Measured on the M1 (8.8 s a drawing with v8); the 3080 figure is an estimate until measured there.
+SEC_PER_DRAWING = {"M1": 8.8, "3080 (est.)": 1.0}
+GOAL = 3000
+
+
+def _progress_html(decisions, by_gen, photos, gone) -> str:
+    """Where the dataset stands: acceptance per recipe, review speed, and what 3,000 pairs would take."""
+    import datetime as dt
+    import html
+
+    sets = {n: set(store.read_set(n)) for n in store.list_sets()}
+    batch_of = {}
+    for n, ids in sets.items():
+        if not n.startswith(("golden", "sweep")):
+            for i in ids:
+                batch_of.setdefault(i, n)
+    last, human_at = {}, {}
+    for d in decisions:
+        if d.get("gen"):
+            last[(d["photo"], d["gen"])] = d
+            human_at.setdefault((by_gen[d["gen"]].name if d["gen"] in by_gen else "?", batch_of.get(d["photo"], "?")), []).append(d["at"])
+    rows, tot = [], {}
+    for key, r in sorted(by_gen.items(), key=lambda kv: kv[1].name):
+        ds = [d for (pid, g), d in last.items() if g == key]
+        pick = sum(d["verdict"] == "pick" for d in ds if d["photo"] not in gone)
+        why = {}
+        for d in ds:
+            if d["verdict"] == "reject" and d["photo"] not in gone:
+                why[d.get("reason") or "other"] = why.get(d.get("reason") or "other", 0) + 1
+        none = sum(why.values())
+        if pick + none == 0:
+            continue
+        tot[r.name] = pick
+        rate = pick / (pick + none)
+        reasons = ", ".join(f"{v} {k}" for k, v in sorted(why.items(), key=lambda kv: -kv[1]))
+        rows.append(f'<tr><td>{r.name}</td><td>{pick}</td><td>{none}</td><td class="bar"><i style="width:{rate*100:.0f}%"></i>'
+                    f'<b>{rate*100:.0f}%</b></td><td class="dim">{html.escape(reasons)}</td></tr>')
+    by_claude = sum(1 for d in decisions if d.get("by") == "claude")
+    # Review speed: active time (gaps over 2 minutes are breaks) per batch of 80, latest batches.
+    speed = []
+    for (rname, batch), ats in human_at.items():
+        if not batch.startswith("batch"):
+            continue
+        ts = sorted(dt.datetime.fromisoformat(a) for a in ats)
+        active = sum(g for g in ((b - a).total_seconds() for a, b in zip(ts, ts[1:])) if g < 120)
+        speed.append((batch, rname, len(ts), active / 60))
+    speed.sort()
+    recent = [x for x in speed if x[1] == "v8"][-3:] or speed[-3:]
+    min_per_photo = sum(x[3] for x in recent) / max(1, sum(x[2] for x in recent))
+    # Projection from the recent v8 batches.
+    v8 = [d for (pid, g), d in last.items() if by_gen.get(g) and by_gen[g].name == "v8" and pid not in gone]
+    acc = sum(d["verdict"] == "pick" for d in v8) / max(1, len(v8))
+    current = sum(v for k, v in tot.items() if k >= "v7")
+    left = max(0, GOAL - current)
+    photos_to_draw = left / max(acc, 0.01)
+    candidates = photos_to_draw / 0.77  # Claude's screen removes about 23% of candidates
+    drawings = photos_to_draw * 4
+    gen = " · ".join(f"{k}: {drawings * v / 3600:.0f} h" for k, v in SEC_PER_DRAWING.items())
+    used = set().union(*sets.values())
+    pool = sum(1 for i, p in photos.items() if p.source == "ffhq" and photo_fields(p).get("use") == "commercial"
+               and is_portrait(p.quality) and p.attrs.get("age") not in SKIP_AGES and i not in gone and i not in used)
+    speed_rows = "".join(f"<tr><td>{b}</td><td>{r}</td><td>{n}</td><td>{m:.0f} min</td></tr>" for b, r, n, m in speed)
+    return f"""
+<section class="stats">
+ <div class="card big"><h2>Progress to {GOAL:,} pairs</h2>
+  <div class="goal"><i style="width:{current / GOAL * 100:.1f}%"></i></div>
+  <p><b>{current}</b> reviewed pairs from v7 and v8 ({current / GOAL * 100:.0f}%), {sum(tot.values())} picked over all recipes.
+  {by_claude} photos removed by Claude's screen before drawing.</p></div>
+ <div class="card"><h2>Acceptance per recipe</h2><p class="dim">picked / (picked + none good); removed photos don't count</p>
+  <table><tr><th>recipe</th><th>picked</th><th>none</th><th>accepted</th><th>why none</th></tr>{"".join(rows)}</table></div>
+ <div class="card"><h2>Review speed</h2><p class="dim">active time; pauses over 2 minutes left out</p>
+  <table><tr><th>batch</th><th>recipe</th><th>decisions</th><th>active</th></tr>{speed_rows}</table></div>
+ <div class="card"><h2>What the other {left:,} pairs take</h2>
+  <p class="dim">from the v8 batches: {acc * 100:.0f}% of drawn photos accepted, 4 drawings each,
+  about 23% of candidates removed by the screen, {min_per_photo * 60:.0f} s of review per photo</p>
+  <table>
+   <tr><td>candidates needed</td><td>{candidates:,.0f} portraits ({pool:,} unused on disk; more FFHQ downloads needed)</td></tr>
+   <tr><td>photos to draw</td><td>{photos_to_draw:,.0f} ({drawings:,.0f} drawings)</td></tr>
+   <tr><td>drawing time</td><td>{gen}</td></tr>
+   <tr><td>Claude's screen</td><td>about {candidates / 110:.0f} batches of 110, roughly 15–20k tokens each</td></tr>
+   <tr><td>your review</td><td>{photos_to_draw * min_per_photo / 60:.1f} h at the current pace</td></tr>
+   <tr><td>rating 1–4 later</td><td>about {GOAL * 3 / 3600:.1f} h at 3 s a pair</td></tr>
+  </table></div>
+</section>"""
 
 
 PREVIEW_PAGE = """<!DOCTYPE html>
@@ -445,20 +534,33 @@ PREVIEW_PAGE = """<!DOCTYPE html>
   header { position: sticky; top: 0; background: #fff; border-bottom: 1px solid #e2dfd8; padding: 10px 20px;
            display: flex; gap: 18px; align-items: center; flex-wrap: wrap; z-index: 1; }
   h1 { font-size: 15px; margin: 0; } label { color: #6b6862; cursor: pointer; }
-  main { display: grid; grid-template-columns: repeat(auto-fill, minmax(420px, 1fr)); gap: 14px; padding: 16px 20px; }
-  figure { margin: 0; background: #fff; border: 1px solid #e2dfd8; border-radius: 10px; padding: 8px; }
-  .imgs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  main { display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--w, 200px), 1fr)); gap: 6px; padding: 12px 20px 40px; }
+  figure { margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 2px; background: #fff; border-radius: 6px; padding: 2px; }
   img { width: 100%; aspect-ratio: 1; display: block; border-radius: 4px; background: #eeece6; }
-  img.px { image-rendering: pixelated; }
-  figcaption { font-size: 12px; color: #6b6862; margin-top: 6px; }
-  figure[data-ok="0"] figcaption { color: #c2402a; }
+  img.px { image-rendering: pixelated; display: none; }
+  body.sprites img.px { display: block; } body.sprites figure { grid-template-columns: 1fr 1fr 1fr; }
+  body.sprites main { --w: 290px; }
+  figure[data-ok="0"] { outline: 2px solid #e8a090; }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 12px; padding: 16px 20px 4px; }
+  .card { background: #fff; border: 1px solid #e2dfd8; border-radius: 10px; padding: 12px 16px; }
+  .card.big { grid-column: 1 / -1; }
+  h2 { font-size: 14px; margin: 0 0 6px; } p { margin: 4px 0; } .dim { color: #6b6862; font-size: 12px; }
+  table { border-collapse: collapse; width: 100%; font-size: 13px; font-variant-numeric: tabular-nums; }
+  td, th { text-align: left; padding: 3px 8px 3px 0; border-bottom: 1px solid #f0eee9; vertical-align: top; }
+  th { font-weight: 600; color: #6b6862; font-size: 12px; }
+  td.bar { position: relative; width: 120px; } td.bar i { position: absolute; left: 0; top: 5px; bottom: 5px; background: #cfe3d3; border-radius: 3px; }
+  td.bar b { position: relative; font-weight: 600; padding-left: 4px; }
+  .goal { height: 14px; background: #eeece6; border-radius: 7px; overflow: hidden; margin: 6px 0; }
+  .goal i { display: block; height: 100%; background: #3d8b5a; }
   #count { color: #6b6862; }
 </style></head><body>
 <header><h1>Dataset preview: picked pairs</h1><span id="count">{N} pairs</span>
-  <span>photo · drawing · 128 px sprite</span>
+  <span class="dim">photo · drawing (hover for details)</span>
   <span>{BUTTONS}</span>
+  <label><input type="checkbox" id="sprites"> show the 128 px sprite</label>
   <label><input type="checkbox" id="okOnly"> only photos that pass today's filter</label>
 </header>
+{STATS}
 <main>{CARDS}</main>
 <script>
 const boxes = [...document.querySelectorAll("header input[value]")], ok = document.getElementById("okOnly");
@@ -471,6 +573,8 @@ function apply() {
   document.getElementById("count").textContent = n + " pairs";
 }
 [...boxes, ok].forEach(b => b.onchange = apply);
+document.getElementById("sprites").onchange = e => document.body.classList.toggle("sprites", e.target.checked);
+apply();
 </script></body></html>
 """
 
