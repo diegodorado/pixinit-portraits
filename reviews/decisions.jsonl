@@ -713,3 +713,86 @@
 {"photo": "4ffa40078b15", "verdict": "exclude", "note": "second person and hands", "by": "claude", "at": "2026-12-19T22:50:59"}
 {"photo": "6b2d834cc2d0", "verdict": "exclude", "note": "second person's hair", "by": "claude", "at": "2026-12-19T22:51:00"}
 {"photo": "0cdd2452d5d0", "verdict": "exclude", "note": "harsh lighting; headset microphone", "by": "claude", "at": "2026-12-19T22:51:01"}
+{"photo": "49cdfdd36e36", "verdict": "pick", "seed": 43, "recipe": "v8", "gen": "ebfe18e9b5", "post": "fcb05be000", "at": "2026-12-20T11:12:24"}
+{"photo": "74e605010ab9", "verdict": "pick", "seed": 42, "recipe": "v8", "gen": "ebfe18e9b5", "post": "fcb05be000", "at": "2026-12-20T11:12:31"}
+{"photo": "5a6689913b6d", "verdict": "pick", "seed": 43, "recipe": "v8", "gen": "ebfe18e9b5", "post": "fcb05be000", "at": "2026-12-20T11:12:43"}
+{"photo": "0e18c79d10b8", "verdict": "pick", "seed": 43, "recipe": "v8", "gen": "ebfe18e9b5", "post": "fcb05be000", "at": "2026-12-20T11:12:49"}
+{"photo": "ae19f1f48322", "verdict": "pick", "seed": 42, "recipe": "v8", "gen": "ebfe18e9b5", "post": "fcb05be000", "at": "2026-12-20T11:12:53"}
+{"photo": "56286ba80edb", "verdict": "pick", "seed": 45, "recipe": "v8", "gen": "ebfe18e9b5", "post": "fcb05be000", "at": "2026-12-20T11:13:00"}
+{"photo": "b012ca987f35", "verdict": "pick", "seed": 45, "recipe": "v8", "gen": "ebfe18e9b5", "post": "fcb05be000", "at": "2026-12-20T11:13:05"}
+{"photo": "1ecfa756537d", "verdict": "pick", "seed": 45, "recipe": "v8", "gen": "ebfe18e9b5", "post": "fcb05be000", "at": "2026-12-20T11:13:14"}
+{"photo": "ba156a3ff8a8", "verdict": "pick", "seed": 45, "recipe": "v8", "gen": "ebfe18e9b5", "post": "fcb05be000", "at": "2026-12-20T11:13:20"}
+{"photo": "47813839fac9", "verdict": "reject", "seed": null, "reason": "style", "recipe": "v8", "gen": "ebfe18e9b5", "post": "fcb05be000", "at": "2026-12-20T11:13:22"}
+{"photo": "19099842f322", "verdict": "pick", "seed": 43, "recipe": "v8", "gen": "ebfe18e9b5", "post": "fcb05be000", "at": "2026-12-20T11:13:28"}
+{"photo": "cd64289151d7", "verdict": "pick", "seed": 43, "recipe": "v8", "gen": "ebfe18e9b5", "post": "fcb05be000", "at": "2026-12-20T11:13:38"}
+{"photo": "e72fc8d42b73", "verdict": "pick", "seed": 43, "recipe": "v8", "gen": "ebfe18e9b5", "post": "fcb05be000", "at": "2026-12-20T11:13:44"}
+{"photo": "6e0d1757d8c0", "verdict": "pick", "seed": 45, "recipe": "v8", "gen": "ebfe18e9b5", "post": "fcb05be000", "at": "2026-12-20T11:13:52"}
+{"photo": "7fc76fb59be4", "verdict": "pick", "seed": 45, "recipe": "v8", "gen": "ebfe18e9b5", "post": "fcb05be000", "at": "2026-12-20T11:13:56"}
+{"photo": "1df6102a6935", "verdict": "pick", "seed": 43, "recipe": "v8", "gen": "ebfe18e9b5", "post": "fcb05be000", "at": "2026-12-20T11:14:00"}
+{"photo": "0379821fd43c", "verdict": "pick", "seed": 43, "recipe": "v8", "gen": "ebfe18e9b5", "post": "fcb05be000", "at": "2026-12-20T11:14:05"}
+{"photo": "cff226d9f926", "verdict": "pick", "seed": 43, "recipe": "v8", "gen": "ebfe18e9b5", "post": "fcb05be000", "at": "2026-12-20T11:14:11"}
+{"photo": "8ddc9610d266", "verdict": "pick", "seed": 44, "recipe": "v8", "gen": "ebfe18e9b5", "post": "fcb05be000", "at": "2026-12-20T11:14:15"}
+{"photo": "128d8b402c1e", "verdict": "pick", "seed": 42, "recipe": "v8", "gen": "ebfe18e9b5", "post": "fcb05be000", "at": "2026-12-20T11:14:28"}
+{"photo": "e2d8d7b59d72", "verdict": "pick", "seed": 43, "recipe": "v8", "gen": "ebfe18e9b5", "post": "fcb05be000", "at": "2026-12-20T11:14:34"}
+{"photo": "2e518b59835b", "verdict": "pick", "seed": 43, "recipe": "v8", "gen": "ebfe18e9b5", "post": "fcb05be000", "at": "2026-12-20T11:14:42"}
+{"photo": "854613017b59", "verdict": "pick", "seed": 44, "recipe": "v8", "gen": "ebfe18e9b5", "post": "fcb05be000", "at": "2026-12-20T11:14:49"}
+{"photo": "14c806a3e210", "verdict": "pick", "seed": 45, "recipe": "v8", "gen": "ebfe18e9b5", "post": "fcb05be000", "at": "2026-12-20T11:14:53"}
+{"photo": "ce04e117d817", "verdict": "pick", "seed": 43, "recipe": "v8", "gen": "ebfe18e9b5", "post": "fcb05be000", "at": "2026-12-20T11:14:58"}
+{"photo": "577770f3cc79", "verdict": "reject", "seed": null, "reason": "style", "recipe": "v8", "gen": "ebfe18e9b5", "post": "fcb05be000", "at": "2026-12-20T11:15:03"}
+{"photo": "d1dcf5795e55", "verdict": "pick", "seed": 42, "recipe": "v8", "gen": "ebfe18e9b5", "post": "fcb05be000", "at": "2026-12-20T11:15:10"}
+{"photo": "3c6ba3a61885", "verdict": "pick", "seed": 43, "recipe": "v8", "gen": "ebfe18e9b5", "post": "fcb05be000", "at": "2026-12-20T11:15:15"}
+{"photo": "145f3adab252", "verdict": "pick", "seed": 43, "recipe": "v8", "gen": "ebfe18e9b5", "post": "fcb05be000", "at": "2026-12-20T11:15:23"}
+{"photo": "e5e514240265", "verdict": "pick", "seed": 45, "recipe": "v8", "gen": "ebfe18e9b5", "post": "fcb05be000", "at": "2026-12-20T11:15:27"}
+{"photo": "0d2596e72466", "verdict": "pick", "seed": 45, "recipe": "v8", "gen": "ebfe18e9b5", "post": "fcb05be000", "at": "2026-12-20T11:15:31"}
+{"photo": "ec6d8db9e362", "verdict": "pick", "seed": 42, "recipe": "v8", "gen": "ebfe18e9b5", "post": "fcb05be000", "at": "2026-12-20T11:15:37"}
+{"photo": "184e53355cba", "verdict": "pick", "seed": 45, "recipe": "v8", "gen": "ebfe18e9b5", "post": "fcb05be000", "at": "2026-12-20T11:15:46"}
+{"photo": "8890225fb4e1", "verdict": "pick", "seed": 42, "recipe": "v8", "gen": "ebfe18e9b5", "post": "fcb05be000", "at": "2026-12-20T11:15:53"}
+{"photo": "16f28f238cd8", "verdict": "pick", "seed": 43, "recipe": "v8", "gen": "ebfe18e9b5", "post": "fcb05be000", "at": "2026-12-20T11:16:00"}
+{"photo": "920e2c893f04", "verdict": "pick", "seed": 42, "recipe": "v8", "gen": "ebfe18e9b5", "post": "fcb05be000", "at": "2026-12-20T11:16:06"}
+{"photo": "c594665105ef", "verdict": "pick", "seed": 43, "recipe": "v8", "gen": "ebfe18e9b5", "post": "fcb05be000", "at": "2026-12-20T11:16:11"}
+{"photo": "57a0aa5c713d", "verdict": "pick", "seed": 43, "recipe": "v8", "gen": "ebfe18e9b5", "post": "fcb05be000", "at": "2026-12-20T11:16:19"}
+{"photo": "dcc6cb06ce09", "verdict": "pick", "seed": 42, "recipe": "v8", "gen": "ebfe18e9b5", "post": "fcb05be000", "at": "2026-12-20T11:16:25"}
+{"photo": "bb20e9bfdc4d", "verdict": "pick", "seed": 42, "recipe": "v8", "gen": "ebfe18e9b5", "post": "fcb05be000", "at": "2026-12-20T11:16:32"}
+{"photo": "b46e2c476392", "verdict": "reject", "seed": null, "reason": "likeness", "recipe": "v8", "gen": "ebfe18e9b5", "post": "fcb05be000", "at": "2026-12-20T11:16:41"}
+{"photo": "36f237c72f63", "verdict": "pick", "seed": 44, "recipe": "v8", "gen": "ebfe18e9b5", "post": "fcb05be000", "at": "2026-12-20T11:16:48"}
+{"photo": "75bd12c13177", "verdict": "reject", "seed": null, "reason": "likeness", "recipe": "v8", "gen": "ebfe18e9b5", "post": "fcb05be000", "at": "2026-12-20T11:16:57"}
+{"photo": "8787c8f38800", "verdict": "reject", "seed": null, "reason": "likeness", "recipe": "v8", "gen": "ebfe18e9b5", "post": "fcb05be000", "at": "2026-12-20T11:17:01"}
+{"photo": "0ae7fe31012d", "verdict": "reject", "seed": null, "reason": "style", "recipe": "v8", "gen": "ebfe18e9b5", "post": "fcb05be000", "at": "2026-12-20T11:17:03"}
+{"photo": "a51176bed666", "verdict": "pick", "seed": 43, "recipe": "v8", "gen": "ebfe18e9b5", "post": "fcb05be000", "at": "2026-12-20T11:17:12"}
+{"photo": "f70ce9904a37", "verdict": "pick", "seed": 43, "recipe": "v8", "gen": "ebfe18e9b5", "post": "fcb05be000", "at": "2026-12-20T11:17:17"}
+{"photo": "1db3c8677c05", "verdict": "pick", "seed": 44, "recipe": "v8", "gen": "ebfe18e9b5", "post": "fcb05be000", "at": "2026-12-20T11:17:24"}
+{"photo": "9d5c7f31fdd4", "verdict": "pick", "seed": 44, "recipe": "v8", "gen": "ebfe18e9b5", "post": "fcb05be000", "at": "2026-12-20T11:17:30"}
+{"photo": "b989c05fd9c9", "verdict": "pick", "seed": 45, "recipe": "v8", "gen": "ebfe18e9b5", "post": "fcb05be000", "at": "2026-12-20T11:17:36"}
+{"photo": "6cc80d358ddb", "verdict": "pick", "seed": 45, "recipe": "v8", "gen": "ebfe18e9b5", "post": "fcb05be000", "at": "2026-12-20T11:17:39"}
+{"photo": "4ad5b393f3eb", "verdict": "pick", "seed": 45, "recipe": "v8", "gen": "ebfe18e9b5", "post": "fcb05be000", "at": "2026-12-20T11:17:45"}
+{"photo": "6a7b99772a07", "verdict": "reject", "seed": null, "reason": "likeness", "recipe": "v8", "gen": "ebfe18e9b5", "post": "fcb05be000", "at": "2026-12-20T11:17:56"}
+{"photo": "8ab28085b4ad", "verdict": "pick", "seed": 45, "recipe": "v8", "gen": "ebfe18e9b5", "post": "fcb05be000", "at": "2026-12-20T11:18:02"}
+{"photo": "6b249af6cd96", "verdict": "pick", "seed": 45, "recipe": "v8", "gen": "ebfe18e9b5", "post": "fcb05be000", "at": "2026-12-20T11:18:10"}
+{"photo": "e903e58dee09", "verdict": "pick", "seed": 43, "recipe": "v8", "gen": "ebfe18e9b5", "post": "fcb05be000", "at": "2026-12-20T11:18:20"}
+{"photo": "679d765b5a7d", "verdict": "pick", "seed": 42, "recipe": "v8", "gen": "ebfe18e9b5", "post": "fcb05be000", "at": "2026-12-20T11:18:26"}
+{"photo": "5ef19d3cbb82", "verdict": "pick", "seed": 45, "recipe": "v8", "gen": "ebfe18e9b5", "post": "fcb05be000", "at": "2026-12-20T11:18:30"}
+{"photo": "5993a13c4b26", "verdict": "reject", "seed": null, "reason": "likeness", "recipe": "v8", "gen": "ebfe18e9b5", "post": "fcb05be000", "at": "2026-12-20T11:18:40"}
+{"photo": "207df5ed08d3", "verdict": "pick", "seed": 44, "recipe": "v8", "gen": "ebfe18e9b5", "post": "fcb05be000", "at": "2026-12-20T11:18:49"}
+{"photo": "05f315d2e857", "verdict": "pick", "seed": 42, "recipe": "v8", "gen": "ebfe18e9b5", "post": "fcb05be000", "at": "2026-12-20T11:18:55"}
+{"photo": "66fa6a343cdc", "verdict": "pick", "seed": 44, "recipe": "v8", "gen": "ebfe18e9b5", "post": "fcb05be000", "at": "2026-12-20T11:19:01"}
+{"photo": "f5b73807927e", "verdict": "pick", "seed": 42, "recipe": "v8", "gen": "ebfe18e9b5", "post": "fcb05be000", "at": "2026-12-20T11:19:09"}
+{"photo": "90b0f4ddd2f5", "verdict": "pick", "seed": 44, "recipe": "v8", "gen": "ebfe18e9b5", "post": "fcb05be000", "at": "2026-12-20T11:19:29"}
+{"photo": "49226e622ed7", "verdict": "pick", "seed": 42, "recipe": "v8", "gen": "ebfe18e9b5", "post": "fcb05be000", "at": "2026-12-20T11:21:10"}
+{"photo": "130930811071", "verdict": "reject", "seed": null, "reason": "likeness", "recipe": "v8", "gen": "ebfe18e9b5", "post": "fcb05be000", "at": "2026-12-20T11:21:19"}
+{"photo": "cfb1f9170613", "verdict": "pick", "seed": 45, "recipe": "v8", "gen": "ebfe18e9b5", "post": "fcb05be000", "at": "2026-12-20T11:21:24"}
+{"photo": "5eaf180925ce", "verdict": "reject", "seed": null, "reason": "likeness", "recipe": "v8", "gen": "ebfe18e9b5", "post": "fcb05be000", "at": "2026-12-20T11:21:34"}
+{"photo": "2d64fb912845", "verdict": "pick", "seed": 43, "recipe": "v8", "gen": "ebfe18e9b5", "post": "fcb05be000", "at": "2026-12-20T11:21:40"}
+{"photo": "6ef2bce8b597", "verdict": "pick", "seed": 42, "recipe": "v8", "gen": "ebfe18e9b5", "post": "fcb05be000", "at": "2026-12-20T11:21:47"}
+{"photo": "b05775d6e451", "verdict": "pick", "seed": 45, "recipe": "v8", "gen": "ebfe18e9b5", "post": "fcb05be000", "at": "2026-12-20T11:21:55"}
+{"photo": "74466c86798a", "verdict": "reject", "seed": null, "reason": "likeness", "recipe": "v8", "gen": "ebfe18e9b5", "post": "fcb05be000", "at": "2026-12-20T11:22:02"}
+{"photo": "fe02b5092b11", "verdict": "pick", "seed": 44, "recipe": "v8", "gen": "ebfe18e9b5", "post": "fcb05be000", "at": "2026-12-20T11:22:07"}
+{"photo": "4093f4faf524", "verdict": "pick", "seed": 43, "recipe": "v8", "gen": "ebfe18e9b5", "post": "fcb05be000", "at": "2026-12-20T11:22:12"}
+{"photo": "cc18e4420db6", "verdict": "pick", "seed": 45, "recipe": "v8", "gen": "ebfe18e9b5", "post": "fcb05be000", "at": "2026-12-20T11:22:17"}
+{"photo": "96c9b71b7790", "verdict": "reject", "seed": null, "reason": "likeness", "recipe": "v8", "gen": "ebfe18e9b5", "post": "fcb05be000", "at": "2026-12-20T11:22:40"}
+{"photo": "0561a8be5c94", "verdict": "reject", "seed": null, "reason": "likeness", "recipe": "v8", "gen": "ebfe18e9b5", "post": "fcb05be000", "at": "2026-12-20T11:22:48"}
+{"photo": "6d4cdc2430b1", "verdict": "pick", "seed": 43, "recipe": "v8", "gen": "ebfe18e9b5", "post": "fcb05be000", "at": "2026-12-20T11:22:56"}
+{"photo": "70d7dc412987", "verdict": "pick", "seed": 42, "recipe": "v8", "gen": "ebfe18e9b5", "post": "fcb05be000", "at": "2026-12-20T11:23:20"}
+{"photo": "4099deccb6e2", "verdict": "reject", "seed": null, "reason": "style", "recipe": "v8", "gen": "ebfe18e9b5", "post": "fcb05be000", "at": "2026-12-20T11:23:25"}
+{"photo": "75bd12c13177", "verdict": "pick", "seed": 45, "recipe": "v8", "gen": "ebfe18e9b5", "post": "fcb05be000", "at": "2026-12-20T11:23:35"}
+{"photo": "8787c8f38800", "verdict": "pick", "seed": 42, "recipe": "v8", "gen": "ebfe18e9b5", "post": "fcb05be000", "at": "2026-12-20T11:23:43"}
+{"photo": "0561a8be5c94", "verdict": "pick", "seed": 44, "recipe": "v8", "gen": "ebfe18e9b5", "post": "fcb05be000", "at": "2026-12-20T11:24:11"}
