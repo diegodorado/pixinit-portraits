@@ -10,6 +10,7 @@
   ds sheet NAME                           contact sheet of a set, labeled with ids
   ds run RECIPE --set NAME                crop -> teacher -> post, skipping what's cached (--crop-only)
   ds remove ID... --note TEXT [--by WHO]  remove photos from the dataset (e.g. Claude's screen)
+  ds drop RECIPE ID SEED... --note TEXT   hide single drawings from review (Claude's drawing screen)
   ds review RECIPE --set NAME             web page: pick the best result, none is good, or remove the photo
   ds stats [RECIPE...]                    review results: acceptance per recipe and set
   ds compare RECIPE [RECIPE...] --set NAME    side by side: photo | each recipe's sprites
@@ -346,6 +347,30 @@ def cmd_remove(args) -> None:
         for i in args.ids:
             f.write(json.dumps({"photo": i, "verdict": "exclude", "note": args.note, "by": args.by, "at": at}) + "\n")
     print(f"removed {len(args.ids)} photos ({args.by}: {args.note})")
+
+
+def cmd_drop(args) -> None:
+    """Hide single drawings from review; when every drawing of the photo is gone, it counts as none good."""
+    from .review import DECISIONS, DROPS, _lock, dropped
+
+    r = rc.load(rc.resolve(args.recipe))
+    if args.id not in store.load_photos():
+        sys.exit(f"unknown photo id {args.id!r}")
+    if bad := [s for s in args.seeds if s not in r.seeds]:
+        sys.exit(f"not seeds of {r.name}: {bad}")
+    at = time.strftime("%Y-%m-%dT%H:%M:%S")
+    with _lock:
+        with DROPS.open("a") as f:
+            for seed in args.seeds:
+                f.write(json.dumps({"photo": args.id, "seed": seed, "recipe": r.name, "gen": r.gen_key(),
+                                    "note": args.note, "by": args.by, "at": at}) + "\n")
+        if dropped(r.gen_key()).get(args.id, set()) >= set(r.seeds):
+            with DECISIONS.open("a") as f:
+                f.write(json.dumps({"photo": args.id, "verdict": "reject", "seed": None, "recipe": r.name,
+                                    "gen": r.gen_key(), "post": r.post_key(), "note": args.note,
+                                    "by": args.by, "at": at}) + "\n")
+            print(f"{args.id}: every drawing dropped, counted as none good")
+    print(f"dropped {args.id} seeds {args.seeds} ({args.by}: {args.note})")
 
 
 def cmd_review(args) -> None:
@@ -685,6 +710,14 @@ def main() -> None:
     s.add_argument("--limit", type=int)
     s.add_argument("--crop-only", action="store_true", help="only crop and cut out (to screen photos first)")
     s.set_defaults(fn=cmd_run)
+
+    s = sub.add_parser("drop", help="hide single drawings from review (Claude's drawing screen)")
+    s.add_argument("recipe")
+    s.add_argument("id")
+    s.add_argument("seeds", type=int, nargs="+")
+    s.add_argument("--note", required=True)
+    s.add_argument("--by", default="claude")
+    s.set_defaults(fn=cmd_drop)
 
     s = sub.add_parser("remove", help="remove photos from the dataset, with a note (later runs and sets skip them)")
     s.add_argument("ids", nargs="+")

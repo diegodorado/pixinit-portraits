@@ -27,6 +27,9 @@ from . import recipe as rc
 from . import store
 
 DECISIONS = Path("reviews/decisions.jsonl")
+# Single drawings Claude's screen took out (added glasses, a mustache the person doesn't have...):
+# hidden from the review page. Kept apart from decisions, which are per photo.
+DROPS = Path("reviews/drops.jsonl")
 PAGE = Path(__file__).with_name("review.html")
 
 VERDICTS = {"pick", "reject", "exclude"}
@@ -50,6 +53,16 @@ def excluded(decisions: list[dict] | None = None) -> set[str]:
     return {p for p, v in last.items() if v == "exclude"}
 
 
+def dropped(gen_key: str) -> dict[str, set[int]]:
+    """photo id -> seeds whose drawing was dropped, for this teacher key."""
+    out: dict[str, set[int]] = {}
+    if DROPS.exists():
+        for l in DROPS.read_text().splitlines():
+            if l.strip() and (d := json.loads(l))["gen"] == gen_key:
+                out.setdefault(d["photo"], set()).add(d["seed"])
+    return out
+
+
 def latest(decisions: list[dict], gen_key: str) -> tuple[dict[str, dict], set[str]]:
     """(photo id -> latest decision for this teacher key, excluded photo ids)."""
     by_photo = {d["photo"]: d for d in decisions if d.get("gen") == gen_key}
@@ -69,9 +82,11 @@ class Review:
 
     def items(self) -> dict:
         by_photo, bad = latest(load_decisions(), self.r.gen_key())
+        drops = dropped(self.r.gen_key())
         out = []
         for pid in self.ids:
-            seeds = [s for s in self.r.seeds if (self.post_d / f"{pid}_s{s}.png").exists()]
+            seeds = [s for s in self.r.seeds if (self.post_d / f"{pid}_s{s}.png").exists()
+                     and s not in drops.get(pid, ())]
             d = by_photo.get(pid)
             out.append({
                 "photo": pid,

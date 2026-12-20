@@ -255,22 +255,60 @@ more than a big one for a small model. Picks go first (which drawing, if any), t
 final sprite. The picks would also train an automatic seed picker, if it ever has to scale past
 hand review.
 
-**Claude removes bad photos before drawing.** Every removal reason can be seen in the photo and
-its cutout, so the screen runs before the teacher and saves its time too:
+**Claude screens twice: the photos before drawing, the drawings before review.** Wrongly
+removed photos or drawings cost nothing (there are plenty), so both screens are strict: anything
+that smells goes.
 
 1. `ds set` picks about 110 photos, and `ds run RECIPE --set NAME --crop-only` crops and cuts them out.
-2. Claude looks at the photo and its cutout and removes what would spoil the pair: hands or objects
-   on the face (microphones, phones), a second face, a bad cutout, bad lighting, looking down, face
-   paint or costumes, children under 10. Each goes to reviews/decisions.jsonl as `ds remove ID
-   --by claude --note TEXT`. Wrongly removed good photos cost nothing: there are plenty.
-3. The set is trimmed to 80 and drawn; the human reviews as before (R and T still remove photos).
+2. **Photo screen.** Claude looks at the photo and its cutout and removes what would spoil the pair:
+   hands or objects on the face (microphones, phones), a second face, a bad cutout, bad lighting,
+   looking down, face paint or costumes, children under 10. Each goes to reviews/decisions.jsonl
+   as `ds remove ID --by claude --note TEXT`.
+3. The set is trimmed to 80 and drawn.
+4. **Drawing screen.** Claude looks at each photo with its four drawings and drops single drawings
+   that add something the person doesn't have (glasses, a mustache or beard, earrings, makeup),
+   change hair or skin a lot, or are broken. `ds drop RECIPE ID SEED... --note TEXT` writes
+   reviews/drops.jsonl; dropped drawings don't show in the review. When all four go, the photo
+   counts as none good (a `by: claude` decision).
+5. The human reviews what is left (R and T still remove photos).
 
-Claude does not judge the drawings. In a blind test on round5 (v6) it found 9 of the 11 photos the
-human removed, but only 1 of the 8 photos where no drawing was good: likeness and style stay human.
+Fine likeness and taste stay human: in a blind test on round5 (v6), Claude found 9 of the 11
+photos the human removed but only 1 of the 8 photos where no drawing was good.
+
+**Pilot student (2026-12-20).** `train/pilot.py`: a 3.1M-parameter U-Net (12.6 MB ONNX in fp32),
+trained on the M1 from 296 picked pairs, tested on 28 held-out photos.
+
+- L1 loss alone at 64 px (4 min): the right colors and framing but muddy, a smoothed photo.
+- L1 + PatchGAN at 128 px (22 min): crisp edges, outlines, reads as pixel art; likeness mostly
+  kept (glasses, mustaches, hats, skin and hair). Speckle noise in hair, worse after reducing to 8
+  colors; sunglasses and white hats fail.
+- The test error stops improving around epoch 50 while the training error keeps falling: the
+  limit is data, not the model.
+
+Lessons for the real training: keep the GAN loss; predict one of 8 palette colors per pixel instead
+of RGB (clean by design); more hard cases (sunglasses, hats).
+
+**Training plan: pretrain on unreviewed drawings, fine-tune on the curated pairs.** Curated pairs
+are slow (human review); unreviewed teacher drawings are nearly free on the 3080.
+
+1. **Pretrain** on thousands of unreviewed drawings of screened photos. They teach the general
+   skill (faces, hair, glasses, beards, hats, skin tones, lighting into flat pixel shapes), which
+   needs variety more than polish. Most teacher errors vary by seed and average out; drawings the
+   human rejected are left out. Each pass uses one random drawing per photo, since four different
+   answers for one input teach a blurry average.
+2. **Fine-tune** on the curated pairs (later weighted by rating): they set the final taste (cute,
+   likeness, real pixel art), and go much further from a model that already knows faces.
+3. **Check, don't assume:** train on the same curated pairs from scratch and with pretraining, and
+   compare them on the same held-out test sheet. If pretraining doesn't clearly win, drop it.
+
+This waits for the 3080 and about 1,000 curated pairs; until then the M1 keeps making batches.
 
 **Where things live:** the code, recipes, manifest, credits, sets and review decisions in this
 repo on GitHub; the dataset pairs and the trained model in Hugging Face repos, private until
-published. Each records the version of the one before it (dataset card: git commit and recipe;
+published. The images are not reproducible from the repo alone: seeds use a CPU generator, but
+fp16 kernels differ between the M1 (MPS) and the 3080 (CUDA) and between library versions, so a
+regenerated drawing is close to, not the same as, the one reviewed. The reviewed crops, drawings
+and sprites are the dataset and must be backed up, not regenerated. Each records the version of the one before it (dataset card: git commit and recipe;
 model card: dataset version; pixinit: model version).
 
 **Licensing:** see [LICENSING.md](LICENSING.md). In short: credit the photographers, honor
