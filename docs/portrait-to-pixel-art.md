@@ -213,11 +213,29 @@ export      a frozen train / val / test split with a manifest and credits (to do
 
 ### Steps
 
-**Done:** the factory (recipes, cached stages, golden sets, review page with decisions in git),
-the portrait input filter, the manifest and credits with `ds fetch` (a fresh clone rebuilds the
-photos with the same ids), CLIP age and gender labels, and the teacher recipe up to v4 (SD1.5
-img2img with the pixel-art and LCM LoRAs and the face adapter; v3 and v4 name age and gender in
-the prompt). Acceptance so far: v1 64–66%, v2 77% and v3 75–77% on front-facing portraits.
+**Status (2026-12-20).** The teacher is v8 (v7's cute prompt and facial-hair labels, strength
+0.6, flat-shading prompt): 86–87% of drawn photos accepted (batches 3–5), and none removed in
+review since Claude's photo screen started. 356 reviewed pairs from v7 and v8 (12% of 3,000);
+`ds preview` shows them with stats and a projection. The pilot student (above) confirmed the
+approach; real training waits for the 3080 and about 1,000 pairs.
+
+**Next:**
+
+1. Finish the FFHQ download (`uv run python fetch_faces.py ffhq --count 13000`: it skips photos
+   already here), then `ds ingest`, `ds label --source ffhq`, `ds label --source ffhq
+   --facial-hair`, `ds quality`, and commit the manifest and credits.
+2. Move all processing to the 3080 (Linux; `uv sync` gets CUDA torch). Copy `data/` (about 3 GB):
+   stage folders are keyed by settings, not machine, so nothing reviewed is redrawn. The 3080 is
+   the home of `data/` from then on: don't draw on both machines. Measure seconds per drawing
+   there (estimated about 1 s; the M1 takes 8.8 s).
+3. Keep making batches: 110 candidates → photo screen → 80 drawn → drawing screen → human review.
+   On the 3080 batches can be bigger.
+4. Back up the reviewed images (the private Hugging Face dataset repo), since they can't be
+   regenerated exactly.
+5. At about 1,000 curated pairs: draw unreviewed photos for pretraining, then the
+   pretrain-vs-scratch comparison; palette output; test in pixinit.
+
+Seed 44 is picked least in every v8 batch (8–10 of about 68); if that holds, swap it for a fresh seed.
 
 | Step | What | Rough effort |
 |---|---|---|
