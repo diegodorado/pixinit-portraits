@@ -690,3 +690,26 @@
 {"photo": "fc0206105c99", "verdict": "pick", "seed": 43, "recipe": "v8", "gen": "ebfe18e9b5", "post": "fcb05be000", "at": "2026-12-19T22:38:30"}
 {"photo": "bd058d8f531a", "verdict": "pick", "seed": 45, "recipe": "v8", "gen": "ebfe18e9b5", "post": "fcb05be000", "at": "2026-12-19T22:38:46"}
 {"photo": "e15043819743", "verdict": "pick", "seed": 45, "recipe": "v8", "gen": "ebfe18e9b5", "post": "fcb05be000", "at": "2026-12-19T22:39:16"}
+{"photo": "ce05f7836511", "verdict": "exclude", "note": "colored lighting; microphone", "by": "claude", "at": "2026-12-19T22:50:37"}
+{"photo": "940808f516ea", "verdict": "exclude", "note": "second person", "by": "claude", "at": "2026-12-19T22:50:38"}
+{"photo": "56383918fdda", "verdict": "exclude", "note": "red color artifacts", "by": "claude", "at": "2026-12-19T22:50:39"}
+{"photo": "005655bbf152", "verdict": "exclude", "note": "second person's head", "by": "claude", "at": "2026-12-19T22:50:40"}
+{"photo": "765dc4976473", "verdict": "exclude", "note": "fence across the face", "by": "claude", "at": "2026-12-19T22:50:41"}
+{"photo": "5a3258cbbe58", "verdict": "exclude", "note": "hands; mid-speech", "by": "claude", "at": "2026-12-19T22:50:43"}
+{"photo": "a5051268710e", "verdict": "exclude", "note": "harsh shadows", "by": "claude", "at": "2026-12-19T22:50:44"}
+{"photo": "066358be5df4", "verdict": "exclude", "note": "hand on the chin", "by": "claude", "at": "2026-12-19T22:50:45"}
+{"photo": "96c04c2f548c", "verdict": "exclude", "note": "looking down", "by": "claude", "at": "2026-12-19T22:50:46"}
+{"photo": "7656d52d3f29", "verdict": "exclude", "note": "costume headdress", "by": "claude", "at": "2026-12-19T22:50:47"}
+{"photo": "559142be1326", "verdict": "exclude", "note": "microphone", "by": "claude", "at": "2026-12-19T22:50:48"}
+{"photo": "a7594d424d21", "verdict": "exclude", "note": "hand waving", "by": "claude", "at": "2026-12-19T22:50:49"}
+{"photo": "f6764aa2dd8e", "verdict": "exclude", "note": "second person kissing the cheek", "by": "claude", "at": "2026-12-19T22:50:50"}
+{"photo": "615e471b2bca", "verdict": "exclude", "note": "yellow cast", "by": "claude", "at": "2026-12-19T22:50:51"}
+{"photo": "028cc48f5565", "verdict": "exclude", "note": "hair across the face", "by": "claude", "at": "2026-12-19T22:50:52"}
+{"photo": "c844bf73fb41", "verdict": "exclude", "note": "second person", "by": "claude", "at": "2026-12-19T22:50:53"}
+{"photo": "b33f1b4f7bb7", "verdict": "exclude", "note": "microphone; dark", "by": "claude", "at": "2026-12-19T22:50:54"}
+{"photo": "dcdde76057c5", "verdict": "exclude", "note": "microphone", "by": "claude", "at": "2026-12-19T22:50:56"}
+{"photo": "61a3fe6ffea2", "verdict": "exclude", "note": "flowers in front of the face", "by": "claude", "at": "2026-12-19T22:50:57"}
+{"photo": "0b0bf9d87a3d", "verdict": "exclude", "note": "stage makeup; tongue out", "by": "claude", "at": "2026-12-19T22:50:58"}
+{"photo": "4ffa40078b15", "verdict": "exclude", "note": "second person and hands", "by": "claude", "at": "2026-12-19T22:50:59"}
+{"photo": "6b2d834cc2d0", "verdict": "exclude", "note": "second person's hair", "by": "claude", "at": "2026-12-19T22:51:00"}
+{"photo": "0cdd2452d5d0", "verdict": "exclude", "note": "harsh lighting; headset microphone", "by": "claude", "at": "2026-12-19T22:51:01"}
